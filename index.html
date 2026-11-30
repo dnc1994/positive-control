@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Positive Control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: a painted-steel equipment rack. A black legend strip on top carries the
+     chain-of-stations lamps and the scenario clock. Below it, a paper checklist (left)
+     sits beside the live instrument panel (right). One visual world, single theme. */
+  --steel:#bcc7b9;        /* console paint, the institutional pale green of 1960s equipment */
+  --steel-hi:#d3dbcf;
+  --steel-lo:#93a091;
+  --plate:#151918;        /* engraved legend plate */
+  --ink:#1b201e;
+  --ink-soft:#4b554f;
+  --paper:#f2eedf;        /* checklist and teletype stock */
+  --paper-edge:#cfc9b2;
+  --safe:#b3261e;         /* the red of the launch-key safe: the one accent */
+  --amber:#ffb224;
+  --go:#5ccb6e;
+  --lamp-white:#fff4d0;
+  --font-display:'Barlow Condensed','Arial Narrow','Helvetica Neue',sans-serif;
+  --font-body:'Public Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  background:var(--steel);
+  background-image:repeating-linear-gradient(90deg,#ffffff12 0 1px,#0000 1px 4px);
+  color:var(--ink);font:400 1rem/1.55 var(--font-body);
+  -webkit-text-size-adjust:100%;
+}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--safe);outline-offset:2px}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0}
+p{margin:0}
+a{color:inherit}
+
+/* ---------- legend strip ---------- */
+.mast{background:var(--plate);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding:10px 18px;border-bottom:3px solid #000}
+.brand-name{font:700 1.5rem/1 var(--font-display);letter-spacing:.16em;text-transform:uppercase}
+.chain{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.clock{margin-left:auto;display:flex;align-items:center;gap:10px}
+.clock-label{font:600 .78rem/1.15 var(--font-display);letter-spacing:.1em;text-transform:uppercase;color:#aeb7b0;text-align:right;max-width:9em}
+.clock-digits{font:600 1.5rem/1 var(--font-mono);font-variant-numeric:tabular-nums;color:var(--amber);background:#000;border:1px solid #3a3f3c;border-radius:3px;padding:7px 10px;min-width:6.2em;text-align:center;transition:color .2s}
+.clock-digits.hit{color:#ff5a48}
+.clock-ff{font:500 .75rem/1.2 var(--font-mono);color:var(--amber);min-width:0}
+.scale{font:600 .75rem/1 var(--font-display);letter-spacing:.1em;background:var(--amber);color:#2b1a00;border-radius:2px;padding:3px 5px}
+.scale:empty{display:none}
+
+/* ---------- lamps ---------- */
+.lamp{display:inline-block;font:600 .8rem/1.1 var(--font-display);letter-spacing:.09em;text-transform:uppercase;text-align:center;padding:.5em .65em;min-width:4.6em;border:2px solid #050606;border-radius:3px;background:#3b413e;color:#939b95;box-shadow:inset 0 0 0 1px #ffffff14}
+.lamp.on{color:#221600;background:var(--amber);box-shadow:0 0 10px #ffb22488,inset 0 0 6px #fff9}
+.lamp.on.go{background:var(--go);color:#062a0d;box-shadow:0 0 10px #5ccb6e88,inset 0 0 6px #fff9}
+.lamp.on.white{background:var(--lamp-white);color:#2a2410;box-shadow:0 0 10px #fff4d099,inset 0 0 6px #fff}
+.lamp.on.red{background:#e8402f;color:#fff;box-shadow:0 0 10px #e8402f88,inset 0 0 6px #fff6}
+.lamps{display:flex;flex-wrap:wrap;gap:6px}
+
+/* ---------- frame ---------- */
+.wrap{max-width:1080px;margin:0 auto;padding:22px 18px 48px}
+.deck{display:grid;grid-template-columns:minmax(230px,290px) minmax(0,1fr);gap:20px;align-items:start}
+.panel{
+  background:
+    radial-gradient(circle at 11px 11px,#6f7a6e 0 2.5px,#eef2eb 3px 4px,#0000 4.6px),
+    radial-gradient(circle at calc(100% - 11px) 11px,#6f7a6e 0 2.5px,#eef2eb 3px 4px,#0000 4.6px),
+    radial-gradient(circle at 11px calc(100% - 11px),#6f7a6e 0 2.5px,#eef2eb 3px 4px,#0000 4.6px),
+    radial-gradient(circle at calc(100% - 11px) calc(100% - 11px),#6f7a6e 0 2.5px,#eef2eb 3px 4px,#0000 4.6px),
+    var(--steel-hi);
+  border:1px solid var(--steel-lo);border-radius:4px;box-shadow:inset 0 1px 0 #fff9,0 2px 0 #7f8b7d;
+  padding:26px 26px 28px;
+}
+.paper{background:var(--paper);border:1px solid var(--paper-edge);box-shadow:0 2px 5px #0002;padding:14px 16px}
+.plate{display:inline-block;background:var(--plate);color:#fff;font:600 .8rem/1 var(--font-display);letter-spacing:.14em;text-transform:uppercase;padding:5px 8px;border-radius:2px}
+
+/* ---------- checklist ---------- */
+.clip{position:sticky;top:14px}
+.clip h2{font-size:1.5rem;line-height:1.1;letter-spacing:.02em;text-transform:uppercase;margin:10px 0 2px}
+.clip .where{font-size:.9rem;color:var(--ink-soft);margin-bottom:12px}
+.steps{list-style:none;margin:0;padding:0;border-top:1px solid var(--paper-edge)}
+.steps li{display:grid;grid-template-columns:1.4em 1fr;gap:8px;padding:8px 0;border-bottom:1px solid var(--paper-edge);font:400 .88rem/1.35 var(--font-mono);color:var(--ink-soft)}
+.steps .box{width:1.05em;height:1.05em;border:1.5px solid currentColor;margin-top:.12em;display:grid;place-items:center;font-size:.8em;line-height:1}
+.steps .now{color:var(--ink);font-weight:600}
+.steps .now .box{background:var(--safe);border-color:var(--safe)}
+.steps .done .box::after{content:"\2713"}
+.tally{margin-top:12px;font:400 .8rem/1.4 var(--font-mono);color:var(--ink-soft)}
+
+/* ---------- console ---------- */
+.voice{margin:0 0 8px;max-width:62ch}
+.who{font:600 .76rem/1 var(--font-display);letter-spacing:.12em;text-transform:uppercase;background:var(--plate);color:#fff;padding:3px 6px;border-radius:2px;margin-right:8px;vertical-align:.1em;white-space:nowrap}
+.task{font:600 1.75rem/1.1 var(--font-display);letter-spacing:.01em;text-transform:uppercase;margin:0 0 12px}
+.howto{color:var(--ink-soft);font-size:.95rem;max-width:60ch;margin:10px 0 14px}
+.inst{margin:14px 0 6px;display:grid;gap:14px;justify-items:start}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.fault{min-height:1.5em;font:500 .85rem/1.4 var(--font-mono);color:var(--safe);margin:6px 0 0}
+.fault.show{animation:flash .5s 2}
+@keyframes flash{50%{opacity:.25}}
+.after{margin-top:16px;display:grid;gap:14px;justify-items:start}
+.record{max-width:64ch}
+.record .plate{margin-bottom:8px;background:var(--safe)}
+.record p{font-size:.95rem}
+.btn{background:var(--plate);color:#fff;border:0;border-bottom:3px solid #000;border-radius:3px;padding:11px 18px;font:600 1.05rem/1 var(--font-display);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.btn:hover{background:#2c3331}
+.btn:active{transform:translateY(1px);border-bottom-width:2px}
+.btn:disabled{background:#6f7873;color:#c5cbc6;cursor:not-allowed;border-bottom-color:#555}
+.btn.red{background:var(--safe);border-bottom-color:#6d140f}
+.btn.red:hover{background:#c93229}
+.btn.quiet{background:#0000;color:var(--ink);border:1.5px solid var(--ink);padding:10px 16px}
+.btn.quiet:hover{background:#0001}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+
+/* codes on paper */
+.groups{display:flex;flex-wrap:wrap;gap:8px}
+.grp{font:500 1rem/1 var(--font-mono);letter-spacing:.06em;background:#fffdf4;border:1px solid #b8b199;padding:8px 9px;border-radius:2px}
+.grp small{display:block;font:600 .64rem/1 var(--font-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:5px}
+.grp.hot{border-color:var(--safe);box-shadow:0 0 0 2px #b3261e33}
+.grp.ok{border-color:#2e8b42;background:#e9f7e6}
+button.grp{cursor:pointer}
+button.grp:hover{background:#fff}
+button.grp:disabled{opacity:.35;cursor:default}
+.sheet{font:400 .86rem/1.5 var(--font-mono);display:grid;grid-template-columns:auto 1fr;gap:4px 14px;max-width:100%}
+.sheet dt{font:600 .74rem/1.9 var(--font-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+.sheet dd{margin:0;overflow-wrap:anywhere}
+.sheet b{font-weight:600}
+
+/* hold-to-confirm */
+.hold{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.hold-fill{position:absolute;inset:0;background:#ffffff40;transform-origin:left;transform:scaleX(0)}
+.hold span{position:relative}
+
+/* satchel */
+.satchel{width:min(100%,360px)}
+.satchel-handle{width:96px;height:22px;margin:0 auto -4px;border:8px solid #1d1b18;border-bottom:0;border-radius:14px 14px 0 0}
+.satchel-body{background:#23201c;border:2px solid #000;border-radius:8px;padding:26px 16px 22px;display:flex;justify-content:space-between;align-items:center;gap:10px;box-shadow:inset 0 0 0 4px #2f2b26,0 4px 0 #0004}
+.satchel-tag{color:#b9b3a4;font:600 .72rem/1.2 var(--font-display);letter-spacing:.14em;text-transform:uppercase;text-align:center}
+.latch{background:#c8b46a;border:2px solid #5b4f22;border-radius:3px;width:52px;height:38px;cursor:pointer;font:600 .7rem/1 var(--font-display);letter-spacing:.08em;text-transform:uppercase;color:#3b3210;transition:transform .15s}
+.latch.open{transform:translateY(-10px) rotate(-8deg);background:#e3d7a3}
+
+/* authenticator card */
+.biscuit{background:#f7f3e6;border:1px solid #b9b19a;border-radius:10px;padding:14px;box-shadow:0 3px 0 #0002,0 8px 18px #0002;width:min(100%,340px)}
+.biscuit-head{display:flex;justify-content:space-between;align-items:baseline;font:600 .74rem/1 var(--font-display);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:10px}
+.biscuit-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.code{font:500 .98rem/1 var(--font-mono);letter-spacing:.08em;text-align:center;padding:11px 4px;border:1px solid #c9c2ab;background:#fffdf4;border-radius:3px}
+button.code{cursor:pointer}
+button.code:hover{background:#fff;border-color:var(--ink)}
+.code.live{border:2px solid var(--safe);background:#fbe9e6;position:relative}
+.code.live::after{content:"LIVE";position:absolute;top:-8px;right:-6px;background:var(--safe);color:#fff;font:600 .62rem/1 var(--font-display);letter-spacing:.12em;padding:2px 4px;border-radius:2px}
+.code.miss{opacity:.35}
+
+/* slots */
+.slots{display:flex;flex-wrap:wrap;gap:8px}
+.slot{min-width:6.2em}
+
+/* thumbwheels */
+.wheels{display:flex;gap:6px;background:var(--plate);padding:10px;border-radius:4px}
+.wheel{display:grid;gap:4px;justify-items:center}
+.wheel button{width:38px;height:30px;background:#3b413e;color:#fff;border:1px solid #000;border-radius:3px;cursor:pointer;font-size:.8rem;line-height:1}
+.wheel button:hover{background:#525a56}
+.wheel output{display:block;width:38px;font:600 1.5rem/42px var(--font-mono);text-align:center;background:#f4f1e4;color:#111;border-radius:2px;border:1px solid #000}
+
+/* safe */
+.safe{background:var(--safe);border:3px solid #5f120d;border-radius:5px;padding:14px;display:grid;gap:12px;box-shadow:inset 0 0 0 3px #c93a31;width:min(100%,430px)}
+.safe-title{color:#fff;font:700 .9rem/1 var(--font-display);letter-spacing:.16em;text-transform:uppercase}
+.lock{background:#d9d4c4;border:2px solid #333;border-radius:4px;padding:9px 11px;font:600 .82rem/1.1 var(--font-display);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;color:var(--ink)}
+.lock.open{background:#7d837f;color:#e8ebe7;text-decoration:line-through;cursor:default}
+.lock:disabled{cursor:default;opacity:1}
+
+/* key turn */
+.turn{display:grid;grid-template-columns:repeat(2,minmax(0,150px));gap:12px}
+.pad{background:var(--plate);color:#fff;border:2px solid #000;border-radius:5px;padding:12px 8px 10px;display:grid;justify-items:center;gap:9px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.pad-name{font:600 .8rem/1.15 var(--font-display);letter-spacing:.1em;text-transform:uppercase;text-align:center}
+.pad kbd{font:600 .8rem/1 var(--font-mono);background:#fff;color:#111;border-radius:3px;padding:3px 7px}
+.keyhole{width:56px;height:56px;border-radius:50%;background:#aab0aa;border:3px solid #555;display:grid;place-items:center}
+.keyhole i{display:block;width:10px;height:38px;background:#2b2b2b;border-radius:3px;transition:transform .14s}
+.down .keyhole i{transform:rotate(90deg);background:var(--safe)}
+.bar{height:12px;width:min(100%,312px);background:#0003;border:1px solid var(--ink);border-radius:2px;overflow:hidden;position:relative}
+.bar i{display:block;height:100%;width:0;background:var(--safe)}
+.bar .zone{position:absolute;top:0;bottom:0;left:80%;right:0;background:#5ccb6e99;border-left:2px solid #1f7a31}
+
+/* dial */
+.dial{position:relative;width:204px;height:204px;border-radius:50%;background:#e9e6d8;border:8px solid var(--plate);box-shadow:inset 0 0 0 2px #fff,0 3px 0 #0003}
+.dial-n{position:absolute;left:50%;top:50%;width:2em;height:2em;margin:-1em;display:grid;place-items:center;font:600 1.1rem/1 var(--font-mono);border-radius:50%;transform:rotate(var(--a)) translateY(-76px) rotate(calc(-1*var(--a)))}
+.dial-n.want{background:var(--safe);color:#fff}
+.dial-hand{position:absolute;left:50%;top:50%;width:6px;height:64px;margin:-64px 0 0 -3px;background:var(--plate);border-radius:3px 3px 0 0;transform-origin:50% 100%}
+.dial::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px;border-radius:50%;background:var(--plate)}
+
+/* illustrated scene */
+.scene{display:block;width:100%;height:214px;background:#0f1514;border:3px solid var(--plate);border-radius:4px;margin:0 0 20px}
+.hero-scene{grid-column:1/-1}
+.hero-scene .scene,.debrief .scene{margin:0;height:200px}
+.holdkey{touch-action:none;user-select:none;-webkit-user-select:none;min-width:7.5em}
+
+/* engines, tubes, keypad */
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;width:min(100%,360px)}
+.grid5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:min(100%,400px)}
+.eng{cursor:pointer}
+.eng.spool{animation:flash .35s infinite;color:#fff}
+.word{font:700 2.4rem/1 var(--font-display);letter-spacing:.06em;text-transform:uppercase;min-height:1em}
+.cells{display:flex;gap:6px}
+.cell{width:38px;height:44px;background:#fffdf4;border:1px solid #b8b199;font:600 1.3rem/44px var(--font-mono);text-align:center}
+.cell.bad{background:#fbe1dd;border-color:var(--safe)}
+.kp{display:grid;grid-template-columns:repeat(6,44px);gap:6px}
+.kp button{height:44px;background:var(--plate);color:#fff;border:0;border-bottom:3px solid #000;border-radius:3px;font:600 1.1rem/1 var(--font-mono);cursor:pointer}
+.kp button:hover{background:#2c3331}
+.guard{display:flex;gap:10px;align-items:center}
+.guard .cover{background:#e8402f;color:#fff;border:2px solid #7a1710;border-radius:4px;padding:16px 12px;font:600 .82rem/1 var(--font-display);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:transform .2s;transform-origin:top}
+.guard .cover.up{transform:perspective(200px) rotateX(62deg);opacity:.55;cursor:default}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:26px 36px;align-items:start;padding-top:14px}
+.hero h1{font-size:clamp(3.2rem,9vw,5.6rem);line-height:.92;text-transform:uppercase;letter-spacing:-.005em;margin-bottom:18px}
+.hero h1 em{font-style:normal;color:var(--safe)}
+.lede{font-size:1.14rem;max-width:34em;margin-bottom:12px}
+.fine{font-size:.92rem;color:var(--ink-soft);max-width:38em;margin-bottom:22px}
+.hero-card{display:grid;gap:12px;justify-items:start}
+.hero-card p{font-size:.95rem;max-width:30em}
+.route{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;grid-column:1/-1}
+.route li{background:var(--steel-hi);border:1px solid var(--steel-lo);border-radius:3px;padding:10px 12px;font-size:.88rem;line-height:1.4}
+.route b{display:block;font:600 1rem/1.1 var(--font-display);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.route .n{font-family:var(--font-mono);color:var(--safe);margin-right:6px}
+
+/* debrief */
+.debrief{display:grid;gap:22px}
+.debrief h1{font-size:clamp(2.2rem,6vw,3.4rem);line-height:1;text-transform:uppercase}
+.times{width:100%;border-collapse:collapse;font-size:.93rem}
+.times th{font:600 .76rem/1.2 var(--font-display);letter-spacing:.12em;text-transform:uppercase;text-align:left;color:var(--ink-soft);padding:6px 10px 6px 0;border-bottom:2px solid var(--ink)}
+.times td{padding:9px 10px 9px 0;border-bottom:1px solid var(--paper-edge);vertical-align:top}
+.times td.t{font:600 .98rem/1.45 var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.lanes{display:grid;gap:12px;margin-top:6px}
+.lane{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:10px;align-items:center}
+.lane-name{font:600 .9rem/1 var(--font-display);letter-spacing:.1em;text-transform:uppercase}
+.track{position:relative;height:30px;background:linear-gradient(#0000 14px,#1b201e55 14px 16px,#0000 16px)}
+.dot{position:absolute;top:8px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--safe);border:2px solid var(--paper)}
+.dot.hollow{background:var(--paper);border-color:var(--safe)}
+.dot-l{position:absolute;top:-7px;font:500 .72rem/1 var(--font-mono);white-space:nowrap;transform:translateX(-50%)}
+.axis{position:relative;height:20px;margin-left:calc(5.2em + 10px);border-top:1px solid var(--ink)}
+.axis span{position:absolute;top:4px;font:400 .72rem/1 var(--font-mono);transform:translateX(-50%);color:var(--ink-soft)}
+.axis span::before{content:"";position:absolute;left:50%;top:-8px;height:6px;border-left:1px solid var(--ink)}
+.facts{margin:0;padding-left:1.1em;display:grid;gap:8px;max-width:68ch;font-size:.96rem}
+.src{margin:0;padding-left:1.1em;font-size:.88rem;display:grid;gap:4px}
+.h3{font:600 1.15rem/1.1 var(--font-display);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}
+
+@media (max-width:760px){
+  .mast{padding:8px 12px;gap:8px 12px}
+  .brand-name{font-size:1.15rem}
+  .chain{display:grid;grid-template-columns:repeat(5,auto);gap:4px;width:100%;order:3}
+  .chain .lamp{display:block;font-size:.62rem;letter-spacing:.04em;min-width:0;padding:.45em .2em}
+  .clock-digits{font-size:1.15rem;padding:6px 8px}
+  .clock-label{font-size:.68rem}
+  .wrap{padding:14px 16px 40px}
+  .deck{grid-template-columns:minmax(0,1fr);gap:12px}
+  .clip{position:static;padding:10px 14px}
+  .clip h2{font-size:1.2rem;margin-top:6px}
+  .clip .where,.tally{display:none}
+  .steps li:not(.now){display:none}
+  .steps{border-top:0}.steps li{border-bottom:0;padding:4px 0 0}
+  .panel{padding:16px 16px 22px}
+  .scene{height:156px;margin-bottom:14px}
+  .panel .scene{position:sticky;top:0;z-index:3}
+  .hero-scene .scene,.debrief .scene{height:150px}
+  .task{font-size:1.45rem}
+  .hero{grid-template-columns:minmax(0,1fr);gap:22px}
+  .route{grid-template-columns:minmax(0,1fr)}
+  .kp{grid-template-columns:repeat(6,minmax(0,44px))}
+  .wheel button,.wheel output{width:34px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<header class="mast">
+  <span class="brand-name">Positive Control</span>
+  <ol class="chain" id="chain" aria-label="Stations in the chain"></ol>
+  <div class="clock">
+    <span class="clock-ff" id="ff" aria-live="polite"></span>
+    <span class="scale" id="scale"></span>
+    <span class="clock-label" id="clockLabel">Since the conference opened</span>
+    <span class="clock-digits" id="clock">T+00:00</span>
+  </div>
+</header>
+<main class="wrap" id="app"></main>
+
+<script>
+'use strict';
+/* ================= helpers ================= */
+const $ = (s, r = document) => r.querySelector(s);
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kids.flat(Infinity)) {
+    if (k == null || k === false) continue;
+    e.append(k.nodeType ? k : document.createTextNode(k));
+  }
+  return e;
+}
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const AL = 'ACDEFGHJKLMNPQRTUVWXY', DG = '34679';
+const rnd = n => Math.random() * n | 0;
+const rc = (n, set) => Array.from({ length: n }, () => set[rnd(set.length)]).join('');
+const mix = n => rc(n, AL + DG);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const PH = { A:'Alfa', C:'Charlie', D:'Delta', E:'Echo', F:'Foxtrot', G:'Golf', H:'Hotel', J:'Juliett', K:'Kilo', L:'Lima', M:'Mike', N:'November', P:'Papa', Q:'Quebec', R:'Romeo', T:'Tango', U:'Uniform', V:'Victor', W:'Whiskey', X:'X-ray', Y:'Yankee', 3:'Three', 4:'Four', 6:'Six', 7:'Seven', 9:'Niner' };
+const pad2 = n => String(n).padStart(2, '0');
+function fmt(t) {
+  t = Math.max(0, Math.floor(t));
+  const hh = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
+  return 'T+' + (hh ? hh + ':' + pad2(m) : pad2(m)) + ':' + pad2(s);
+}
+function plain(t) {
+  t = Math.round(t);
+  if (t < 60) return t + ' s';
+  if (t < 3600) return Math.floor(t / 60) + ' min ' + pad2(t % 60) + ' s';
+  return Math.floor(t / 3600) + ' h ' + pad2(Math.floor(t % 3600 / 60)) + ' min';
+}
+function lamp(label, color, on) { return h('span', { class: 'lamp ' + (color || '') + (on ? ' on' : ''), text: label }); }
+const lit = (el, on = true) => el.classList.toggle('on', on);
+
+/* ================= state ================= */
+let G;                       // saved game state (plain JSON)
+const RT = { running: false, scale: 1, frame: null, kd: null, ku: null, timers: [], ff: null, finished: false, saved: null };
+
+function newGame() {
+  const uniq = (n, make) => { const s = new Set(); while (s.size < n) s.add(make()); return [...s]; };
+  const six = uniq(4, () => mix(6)), three = uniq(3, () => rc(3, AL)), four = uniq(2, () => mix(4));
+  G = {
+    phase: 'title', si: 0, st: 0, t: 0, mode: 'conf', errors: 0, marks: {},
+    card: uniq(12, () => mix(5)), live: rnd(12),
+    eam: { pre: six[0], preX: six[1], preT: six[2], auth: six[3], opt: three[0], opt6: three[1], opt8: three[2], tim: four[0], timD: four[1], unl: rc(6, '0123456789') }
+  };
+}
+function save() { RT.saved = JSON.parse(JSON.stringify(G)); }
+
+/* ================= clock and loop ================= */
+const clockEl = $('#clock'), ffEl = $('#ff'), scaleEl = $('#scale'), labelEl = $('#clockLabel');
+let lastT = performance.now();
+function loop(now) {
+  const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
+  if (RT.ff) {
+    const k = Math.min(1, (now - RT.ff.t0) / RT.ff.ms);
+    G.t = RT.ff.from + (RT.ff.to - RT.ff.from) * (1 - Math.pow(1 - k, 3));
+    if (k >= 1) { const r = RT.ff.res; RT.ff = null; ffEl.textContent = ''; r(); }
+  } else if (RT.running) G.t += dt * RT.scale;
+  if (RT.frame) RT.frame(dt, now);
+  drawScene(dt, now);
+  clockEl.textContent = fmt(G.t);
+  requestAnimationFrame(loop);
+}
+function addTime(sec, label) {
+  return new Promise(res => {
+    ffEl.textContent = '+' + plain(sec) + ' · ' + label;
+    RT.ff = { from: G.t, to: G.t + sec, t0: performance.now(), ms: REDUCED ? 1 : 1100, res };
+  });
+}
+function later(fn, ms) { const id = setTimeout(fn, ms); RT.timers.push(id); return id; }
+function clearStep() {
+  RT.timers.forEach(clearTimeout); RT.timers = [];
+  RT.frame = RT.kd = RT.ku = null; RT.running = false; RT.finished = false;
+  scaleEl.textContent = '';
+}
+addEventListener('keydown', e => { if (RT.kd) RT.kd(e); });
+addEventListener('keyup', e => { if (RT.ku) RT.ku(e); });
+
+function fault(sec, msg) {
+  G.errors++; G.t += sec;
+  const f = $('#fault');
+  if (f) { f.textContent = 'Procedure error, +' + sec + ' s. ' + msg; f.classList.remove('show'); void f.offsetWidth; f.classList.add('show'); }
+  clockEl.classList.add('hit'); setTimeout(() => clockEl.classList.remove('hit'), 700);
+}
+
+/* ================= shared widgets ================= */
+function holdButton(label, ms, onDone, cls) {
+  const fill = h('span', { class: 'hold-fill' });
+  const b = h('button', { class: 'btn hold ' + (cls || ''), type: 'button' }, fill, h('span', { text: label }));
+  let t0 = null, raf = 0, fired = false;
+  const tick = () => {
+    if (t0 == null) return;
+    const p = Math.min(1, (performance.now() - t0) / ms);
+    fill.style.transform = 'scaleX(' + p + ')';
+    if (p >= 1) { if (!fired) { fired = true; b.disabled = true; onDone(); } return; }
+    raf = requestAnimationFrame(tick);
+  };
+  const down = () => { if (fired || t0 != null) return; t0 = performance.now(); tick(); };
+  const up = () => { if (fired) return; t0 = null; cancelAnimationFrame(raf); fill.style.transform = 'scaleX(0)'; };
+  b.addEventListener('pointerdown', e => { try { b.setPointerCapture(e.pointerId); } catch (_) {} down(); });
+  b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
+  b.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); down(); } });
+  b.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') up(); });
+  b.addEventListener('blur', up);
+  b.addEventListener('contextmenu', e => e.preventDefault());
+  return b;
+}
+function eamPaper(hot) {
+  const e = G.eam, parts = [['Preamble', e.pre, 'pre'], ['Option', e.opt, 'opt'], ['Timing', e.tim, 'tim'], ['Authenticator', e.auth, 'auth'], ['Unlock', e.unl, 'unl']];
+  return h('div', { class: 'paper' }, h('div', { class: 'groups' },
+    parts.map(p => h('span', { class: 'grp' + (p[2] === hot ? ' hot' : '') }, h('small', { text: p[0] }), p[1]))));
+}
+function biscuit(mode, onPick) {
+  return h('div', { class: 'biscuit' },
+    h('div', { class: 'biscuit-head' }, h('span', { text: 'Authenticator card' }), h('span', { text: 'Eyes only' })),
+    h('div', { class: 'biscuit-grid' }, G.card.map((c, i) => mode === 'show'
+      ? h('span', { class: 'code' + (i === G.live ? ' live' : ''), text: c })
+      : h('button', { class: 'code', type: 'button', text: c, onclick: ev => onPick(i, ev.currentTarget) }))));
+}
+
+/* ================= scenes (canvas illustrations) ================= */
+const C = { bg: '#0f1514', line: '#fff4d0', dim: '#8f9a90', amber: '#ffb224', red: '#e8402f', go: '#5ccb6e', hull: '#3d5158', metal: '#46555a' };
+const SC = { cv: null, ctx: null, kind: null, ev: {}, parts: [], w: 0, h: 0, dpr: 0 };
+const KIND = ['map', 'map', 'silo', 'sub', 'bomber'];
+const ALT = {
+  map: 'Map of the United States showing Washington, Strategic Command, the three missile fields, bomber bases and submarines at sea, with the order spreading between them.',
+  silo: 'Cross-section of a missile field: an underground launch control capsule linked by buried cable to a silo holding a missile.',
+  sub: 'Underwater view of a ballistic missile submarine below the surface, with its launch depth marked.',
+  bomber: 'A B-52 bomber: on the alert pad, on the runway, then in flight toward its control point.',
+  triad: 'Panorama of the triad: a missile silo underground, a submarine under the sea and a bomber in the air.'
+};
+function sceneEl(kind) {
+  if (SC.kind !== kind) { SC.kind = kind; SC.ev = {}; SC.parts = []; }
+  const cv = h('canvas', { class: 'scene', role: 'img', 'aria-label': ALT[kind] });
+  SC.cv = cv; SC.ctx = cv.getContext('2d'); SC.w = 0;
+  return cv;
+}
+const fr = x => x - Math.floor(x);
+const hash = i => fr(Math.sin(i * 127.1 + 3.7) * 43758.5453);
+const clamp01 = x => x < 0 ? 0 : x > 1 ? 1 : x;
+const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; };
+// how many steps of the current station are complete
+function prog() { return G.phase === 'play' ? G.st + (RT.finished ? 1 : 0) : G.phase === 'intro' ? 0 : G.phase === 'noorder' ? G.st : 99; }
+function drawScene(dt, now) {
+  const cv = SC.cv; if (!cv || !cv.isConnected) return;
+  const w = cv.clientWidth, hh = cv.clientHeight; if (!w || !hh) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (w !== SC.w || hh !== SC.h || dpr !== SC.dpr) { SC.w = w; SC.h = hh; SC.dpr = dpr; cv.width = Math.round(w * dpr); cv.height = Math.round(hh * dpr); }
+  const c = SC.ctx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, hh); c.lineWidth = 1; c.globalAlpha = 1;
+  SCENES[SC.kind](c, w, hh, REDUCED ? 0 : now / 1000, now, dt);
+}
+function tag(c, txt, x, y, col, align, mono) {
+  c.font = mono ? '600 11px "IBM Plex Mono",ui-monospace,monospace' : '600 10px "Barlow Condensed","Arial Narrow",sans-serif';
+  try { c.letterSpacing = mono ? '0px' : '1.2px'; } catch (_) {}
+  c.fillStyle = col || C.dim; c.textAlign = 'left'; c.textBaseline = 'middle';
+  // keep every label inside the picture, whatever the width
+  const s = mono ? txt : txt.toUpperCase(), tw = c.measureText(s).width;
+  const left = align === 'right' ? x - tw : align === 'center' ? x - tw / 2 : x;
+  c.fillText(s, Math.max(5, Math.min(SC.w - 5 - tw, left)), y);
+}
+function rr(c, x, y, w, h2, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h2, r); c.arcTo(x + w, y + h2, x, y + h2, r); c.arcTo(x, y + h2, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function sky(c, w, y1, t, n) {
+  const g = c.createLinearGradient(0, 0, 0, y1); g.addColorStop(0, '#0a0f15'); g.addColorStop(1, '#1d2b34');
+  c.fillStyle = g; c.fillRect(0, 0, w, y1);
+  for (let i = 0; i < (n || 46); i++) {
+    const a = .25 + .5 * hash(i + 9) + .2 * Math.sin(t * 1.3 + i * 2.1), s = hash(i + 77) > .8 ? 1.6 : 1;
+    c.fillStyle = rgba(C.line, clamp01(a)); c.fillRect(hash(i) * w, hash(i + 50) * y1 * .92, s, s);
+  }
+}
+function earth(c, w, h2, gy) {
+  const g = c.createLinearGradient(0, gy, 0, h2); g.addColorStop(0, '#2b2a21'); g.addColorStop(1, '#12120d');
+  c.fillStyle = g; c.fillRect(0, gy, w, h2 - gy);
+  c.strokeStyle = '#ffffff10';
+  for (let i = 1; i < 4; i++) { const y = gy + i * (h2 - gy) / 4; c.beginPath(); for (let x = 0; x <= w; x += 20) c.lineTo(x, y + 3 * Math.sin(x * .03 + i)); c.stroke(); }
+  c.strokeStyle = rgba(C.line, .55); c.beginPath(); c.moveTo(0, gy + .5); c.lineTo(w, gy + .5); c.stroke();
+}
+function water(c, w, h2, y0, t, x0) {
+  const wy = x => y0 + 2.2 * Math.sin(x * .05 + t * 1.4) + 1.3 * Math.sin(x * .11 - t);
+  const g = c.createLinearGradient(0, y0, 0, h2); g.addColorStop(0, '#16586b'); g.addColorStop(1, '#051820');
+  x0 = x0 || 0;
+  c.fillStyle = g; c.beginPath(); c.moveTo(x0, h2); for (let x = x0; x <= w + 8; x += 8) c.lineTo(x, wy(x)); c.lineTo(w, h2); c.fill();
+  c.strokeStyle = rgba(C.line, .5); c.beginPath(); for (let x = x0; x <= w + 8; x += 8) c.lineTo(x, wy(x)); c.stroke();
+}
+function puff(x, y, vx, vy, life, r, col) { if (SC.parts.length < 280) SC.parts.push({ x, y, vx, vy, life, max: life, r, col }); }
+function drawParts(c, dt) {
+  for (const p of SC.parts) {
+    p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .985; p.vy *= .985;
+    const k = Math.max(0, p.life / p.max);
+    c.globalAlpha = k * .5; c.fillStyle = p.col; c.beginPath(); c.arc(p.x, p.y, p.r * (1.7 - k * .9), 0, 7); c.fill();
+  }
+  c.globalAlpha = 1; SC.parts = SC.parts.filter(p => p.life > 0);
+}
+// a missile pointing up; (x, y) is the nose tip
+function missile(c, x, y, len, wd, col, flame, t) {
+  if (flame) {
+    const fl = len * (.55 + .15 * Math.sin(t * 40)), g = c.createLinearGradient(0, y + len, 0, y + len + fl);
+    g.addColorStop(0, '#fff4d0'); g.addColorStop(.4, '#ffb224'); g.addColorStop(1, 'rgba(232,64,47,0)');
+    c.fillStyle = g; c.beginPath(); c.moveTo(x - wd / 2, y + len); c.lineTo(x, y + len + fl); c.lineTo(x + wd / 2, y + len); c.fill();
+  }
+  c.fillStyle = col; c.beginPath(); c.moveTo(x, y);
+  c.quadraticCurveTo(x + wd / 2, y + len * .16, x + wd / 2, y + len * .3); c.lineTo(x + wd / 2, y + len); c.lineTo(x - wd / 2, y + len); c.lineTo(x - wd / 2, y + len * .3);
+  c.quadraticCurveTo(x - wd / 2, y + len * .16, x, y); c.fill();
+  c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(x - wd / 2, y + len * .52, wd, 1.2); c.fillRect(x - wd / 2, y + len * .76, wd, 1.2);
+}
+// submarine facing right; (x, y) is the middle of the hull
+function subShape(c, x, y, L, col) {
+  const H = L * .09, r = H / 2, sx = x + L * .24;
+  c.fillStyle = col;
+  c.beginPath(); c.moveTo(x - L / 2, y); c.quadraticCurveTo(x - L * .36, y - r * 1.05, x - L * .2, y - r);
+  c.lineTo(x + L * .38, y - r); c.quadraticCurveTo(x + L / 2, y - r, x + L / 2, y); c.quadraticCurveTo(x + L / 2, y + r, x + L * .38, y + r);
+  c.lineTo(x - L * .2, y + r); c.quadraticCurveTo(x - L * .36, y + r * 1.05, x - L / 2, y); c.fill();
+  c.beginPath(); c.moveTo(sx - L * .045, y - r); c.lineTo(sx - L * .035, y - r - H * .95); c.lineTo(sx + L * .035, y - r - H * .95); c.lineTo(sx + L * .05, y - r); c.fill();
+  c.fillRect(sx - L * .06, y - r - H * .62, L * .12, H * .12);
+  c.beginPath(); c.moveTo(sx - L * .06, y - r); c.lineTo(sx - L * .08, y - r - H * .22); c.lineTo(x - L * .2, y - r - H * .22); c.lineTo(x - L * .26, y - r); c.fill();
+  for (const s of [-1, 1]) { c.beginPath(); c.moveTo(x - L * .38, y + s * r * .5); c.lineTo(x - L * .41, y + s * (r + H * .45)); c.lineTo(x - L * .46, y + s * (r + H * .45)); c.lineTo(x - L * .45, y + s * r * .2); c.fill(); }
+  c.strokeStyle = 'rgba(255,244,208,.28)'; c.beginPath(); c.moveTo(x - L * .2, y - r - H * .22 + .5); c.lineTo(sx - L * .08, y - r - H * .22 + .5); c.stroke();
+}
+// B-52 seen from the side, facing right; (x, y) is where the wheels touch
+function planeSide(c, x, y, Lp, ang, gear, col) {
+  c.save(); c.translate(x, y); c.rotate(ang); c.fillStyle = col || C.metal;
+  const cy = -Lp * .13, fh = Lp * .05;
+  c.beginPath(); c.moveTo(Lp * .5, cy + fh * .3); c.quadraticCurveTo(Lp * .47, cy - fh, Lp * .38, cy - fh); c.lineTo(-Lp * .36, cy - fh); c.lineTo(-Lp * .5, cy - fh * .5); c.lineTo(-Lp * .5, cy);
+  c.lineTo(-Lp * .3, cy + fh); c.lineTo(Lp * .4, cy + fh); c.quadraticCurveTo(Lp * .48, cy + fh, Lp * .5, cy + fh * .3); c.fill();
+  c.beginPath(); c.moveTo(-Lp * .33, cy - fh); c.lineTo(-Lp * .46, cy - fh - Lp * .19); c.lineTo(-Lp * .5, cy - fh - Lp * .19); c.lineTo(-Lp * .47, cy - fh); c.fill();
+  c.fillRect(-Lp * .5, cy - fh * .2, Lp * .1, fh * .25);
+  c.beginPath(); c.moveTo(Lp * .12, cy - fh * .9); c.lineTo(-Lp * .2, cy + fh * .7); c.lineTo(-Lp * .27, cy + fh * .7); c.lineTo(Lp * .01, cy - fh * .9); c.fill();
+  for (const px of [Lp * .02, -Lp * .13]) { c.beginPath(); c.ellipse(px, cy + fh * 1.9, Lp * .045, fh * .45, 0, 0, 7); c.fill(); c.fillRect(px - Lp * .012, cy + fh * .5, Lp * .014, fh * 1.3); }
+  c.fillStyle = 'rgba(255,244,208,.55)'; c.fillRect(Lp * .4, cy - fh * .55, Lp * .05, fh * .35);
+  if (gear) { c.fillStyle = col || C.metal; for (const gx of [Lp * .2, -Lp * .1]) { c.fillRect(gx, cy + fh, 2, -cy - fh - 2); c.beginPath(); c.arc(gx + 1, -2.5, 2.5, 0, 7); c.fill(); } }
+  c.restore();
+}
+// B-52 seen head-on; eng[k] is 0 off, 1 spooling, 2 running
+function planeFront(c, cx, gy, S, eng, t) {
+  const cy = gy - S * .085, ry = S * .04, rx = S * .032, lo0 = cy - ry * .9 + S * .022, lo1 = cy + S * .02;
+  c.fillStyle = C.metal;
+  for (const s of [-1, 1]) {
+    c.beginPath(); c.moveTo(cx + s * rx * .6, cy - ry * .9); c.lineTo(cx + s * S * .5, cy + S * .012); c.lineTo(cx + s * S * .5, lo1); c.lineTo(cx + s * rx * .6, lo0); c.fill();
+    c.fillRect(cx + s * S * .43 - 1, cy + S * .012, 2, gy - cy - S * .012);
+  }
+  c.beginPath(); c.moveTo(cx - S * .007, cy - ry); c.lineTo(cx - S * .004, cy - ry - S * .085); c.lineTo(cx + S * .004, cy - ry - S * .085); c.lineTo(cx + S * .007, cy - ry); c.fill();
+  c.fillRect(cx - S * .09, cy - ry * .5, S * .18, Math.max(2, S * .006));
+  c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, 0, 7); c.fill();
+  c.fillRect(cx - rx * .8, cy + ry * .8, rx * .5, gy - cy - ry * .8); c.fillRect(cx + rx * .3, cy + ry * .8, rx * .5, gy - cy - ry * .8);
+  c.fillStyle = 'rgba(255,244,208,.55)'; c.fillRect(cx - rx * .55, cy - ry * .55, rx * 1.1, ry * .22);
+  const er = S * .0155;
+  [-.31, -.17, .17, .31].forEach((f, pi) => {
+    const px = cx + f * S, k0 = (Math.abs(f) * S - rx * .6) / (S * .5 - rx * .6), wy = lo0 + k0 * (lo1 - lo0), py = wy + S * .03;
+    c.fillStyle = C.metal; c.fillRect(px - 1.5, wy - 1, 3, S * .03);
+    for (const j of [0, 1]) {
+      const ex = px + (j ? 1 : -1) * er * 1.15, k = pi * 2 + j, s = eng ? eng[k] || 0 : 0;
+      if (s === 2) { c.fillStyle = rgba(C.amber, .2); c.beginPath(); c.arc(ex, py, er * 2, 0, 7); c.fill(); }
+      c.beginPath(); c.arc(ex, py, er, 0, 7); c.fillStyle = s === 2 ? C.amber : '#0c1011'; c.fill();
+      c.strokeStyle = s ? C.amber : rgba(C.line, .6); c.lineWidth = 1.3; c.stroke();
+      if (s) {
+        const a = t * (s === 2 ? 18 : 7) + k; c.strokeStyle = s === 2 ? '#3a2600' : C.amber; c.beginPath();
+        for (let b = 0; b < 3; b++) { const aa = a + b * 2.094; c.moveTo(ex, py); c.lineTo(ex + Math.cos(aa) * er * .85, py + Math.sin(aa) * er * .85); }
+        c.stroke();
+      }
+    }
+  });
+  c.lineWidth = 1;
+}
+
+const US = [[-124.7,48.4],[-122.8,49],[-95.2,49],[-94.6,48.7],[-89.6,48],[-84.5,46.5],[-82.5,45.3],[-82.4,43],[-83.1,42.1],[-79,42.8],[-79,43.3],[-76.3,43.6],[-75,45],[-71.5,45],[-70.3,45.9],[-69.2,47.4],[-68.2,47.3],[-67.8,45.7],[-67,44.8],[-70.2,43.6],[-70.6,42.6],[-70,41.8],[-71.4,41.5],[-73.9,40.6],[-74,39.7],[-75,38.9],[-76,36.9],[-75.5,35.2],[-77.9,33.9],[-79.9,32.7],[-81.1,31.7],[-81.4,30.7],[-80,26.9],[-80.2,25.3],[-81.1,25.1],[-81.8,26.1],[-82.8,27.9],[-83.9,30],[-85.4,29.7],[-87.2,30.4],[-89,30.3],[-89.4,29],[-90.5,29.2],[-93.8,29.7],[-94.8,29.3],[-97.2,27.6],[-97.2,25.9],[-99.2,26.5],[-100.5,28.5],[-101.4,29.8],[-102.5,29.8],[-103.2,29],[-104.5,29.7],[-106.5,31.8],[-108.2,31.8],[-108.2,31.3],[-111,31.3],[-114.8,32.5],[-117.1,32.5],[-118.4,34],[-120.6,34.6],[-121.9,36.6],[-122.5,37.8],[-123.8,39.8],[-124.3,40.4],[-124.2,41.9],[-124.5,42.8],[-124,46.3]];
+const SITES = { dc: [-77, 38.9], off: [-95.9, 41.1], mt: [-111.2, 47.5], nd: [-101.3, 48.4], wy: [-104.8, 41.1], mo: [-93.5, 38.7], la: [-93.7, 32.5] };
+const LINKS = [['dc', 'mt', 0], ['dc', 'nd', 100], ['dc', 'wy', 200], ['dc', 'mo', 300], ['dc', 'la', 400], ['dc', 'sat', 0], ['sat', 'pac', 550], ['sat', 'atl', 550]];
+
+function sceneMap(c, w, h2, t, now) {
+  c.fillStyle = C.bg; c.fillRect(0, 0, w, h2);
+  const k = Math.min((h2 - 40) / 25, (w - 120) / 45.45), mw = 45.45 * k, ox = (w - mw) / 2, oy = 26;
+  const P = (lon, lat) => [ox + (lon + 125) * .777 * k, oy + (49.5 - lat) * k];
+  c.strokeStyle = '#ffffff0c'; c.beginPath();
+  for (let x = ox % 40; x < w; x += 40) { c.moveTo(x + .5, 0); c.lineTo(x + .5, h2); }
+  for (let y = oy % 40; y < h2; y += 40) { c.moveTo(0, y + .5); c.lineTo(w, y + .5); }
+  c.stroke();
+  c.beginPath(); US.forEach((p, i) => { const q = P(p[0], p[1]); i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); }); c.closePath();
+  c.fillStyle = '#ffffff0b'; c.fill(); c.strokeStyle = rgba(C.line, .6); c.lineWidth = 1.2; c.stroke(); c.lineWidth = 1;
+  const ev = SC.ev, p = prog(), si = G.si, S = {};
+  for (const key in SITES) S[key] = P(SITES[key][0], SITES[key][1]);
+  S.pac = [ox - 26, oy + 11 * k]; S.atl = [ox + mw + 24, oy + 14 * k]; S.sat = [w < 480 ? ox + mw * .56 : w / 2 + mw * .1, 13];
+  // the order going out
+  const tx = si === 1 ? (ev.txAt ? now - ev.txAt : p >= 3 ? 1e9 : -1) : -1, got = {};
+  if (tx >= 0) for (const [a, b, dl] of LINKS) {
+    const u = clamp01((tx - dl) / 800); if (u <= 0) continue;
+    const A = S[a], B = S[b], X = A[0] + (B[0] - A[0]) * u, Y = A[1] + (B[1] - A[1]) * u;
+    c.strokeStyle = rgba(C.go, .55); c.beginPath(); c.moveTo(A[0], A[1]); c.lineTo(X, Y); c.stroke();
+    if (u < 1) { c.fillStyle = C.line; c.beginPath(); c.arc(X, Y, 2.5, 0, 7); c.fill(); } else got[b] = 1;
+  }
+  // conference line, President's station
+  const spoke = si === 0 ? (p >= 1 ? 3 : ev.spoke || 0) : 3;
+  if (si === 0 && spoke >= 2) { c.setLineDash([5, 4]); c.lineDashOffset = -t * 18; c.strokeStyle = rgba(C.amber, .8); c.beginPath(); c.moveTo(S.dc[0], S.dc[1]); c.lineTo(S.off[0], S.off[1]); c.stroke(); c.setLineDash([]); }
+  // sites
+  const tri = (q, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(q[0], q[1] - 5); c.lineTo(q[0] + 4.5, q[1] + 3.5); c.lineTo(q[0] - 4.5, q[1] + 3.5); c.fill(); };
+  const dia = (q, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(q[0], q[1] - 4.5); c.lineTo(q[0] + 4.5, q[1]); c.lineTo(q[0], q[1] + 4.5); c.lineTo(q[0] - 4.5, q[1]); c.fill(); };
+  for (const m of ['mt', 'nd', 'wy']) tri(S[m], got[m] ? C.go : C.dim);
+  dia([S.nd[0] + 10, S.nd[1]], got.nd ? C.go : C.dim); dia(S.mo, got.mo ? C.go : C.dim); dia(S.la, got.la ? C.go : C.dim);
+  subShape(c, S.pac[0], S.pac[1], 30, got.pac ? C.go : C.dim); subShape(c, S.atl[0], S.atl[1], 30, got.atl ? C.go : C.dim);
+  c.fillStyle = got.sat ? C.go : C.dim; c.fillRect(S.sat[0] - 3, S.sat[1] - 3, 6, 6); c.fillRect(S.sat[0] - 12, S.sat[1] - 2, 7, 4); c.fillRect(S.sat[0] + 5, S.sat[1] - 2, 7, 4);
+  c.fillStyle = spoke >= 2 ? C.amber : C.dim; c.fillRect(S.off[0] - 3.5, S.off[1] - 3.5, 7, 7);
+  tag(c, 'Stratcom', S.off[0] + 7, S.off[1] - 7, spoke >= 2 ? C.amber : C.dim);
+  const dcOn = si === 1 || spoke >= 1;
+  c.fillStyle = dcOn ? C.amber : C.dim; c.fillRect(S.dc[0] - 4, S.dc[1] - 4, 8, 8);
+  if (ox >= 118) tag(c, 'Washington', S.dc[0] + 9, S.dc[1] + 10, dcOn ? C.amber : C.dim); else tag(c, 'Washington', S.dc[0] - 9, S.dc[1] + 12, dcOn ? C.amber : C.dim, 'right');
+  if (si === 1) {
+    const f = p >= 1 ? 1 : (ev.fields || 0) / 5;
+    c.strokeStyle = rgba(C.line, .25); c.lineWidth = 3; c.beginPath(); c.arc(S.dc[0], S.dc[1], 11, 0, 7); c.stroke();
+    if (f > 0) { c.strokeStyle = p >= 2 ? C.go : C.amber; c.beginPath(); c.arc(S.dc[0], S.dc[1], 11, -Math.PI / 2, -Math.PI / 2 + f * 2 * Math.PI); c.stroke(); }
+    c.lineWidth = 1;
+  }
+  if (ev.orderAt) for (const off of [0, 500]) { const u = (now - ev.orderAt - off) / 1500; if (u > 0 && u < 1) { c.strokeStyle = rgba(C.red, 1 - u); c.lineWidth = 2; c.beginPath(); c.arc(S.dc[0], S.dc[1], 6 + u * 60, 0, 7); c.stroke(); c.lineWidth = 1; } }
+  // warning: inbound tracks from the north, and time to first impact
+  for (let i = 0; i < 4; i++) {
+    const x = ox + mw * (.08 + i * .1), y = 4 + 9 * fr(t * .45 + i * .23);
+    c.strokeStyle = rgba(C.red, .9); c.lineWidth = 1.6; c.beginPath(); c.moveTo(x - 4, y); c.lineTo(x, y + 4); c.lineTo(x + 4, y); c.stroke(); c.lineWidth = 1;
+  }
+  const left = Math.max(0, 1440 - (G.mode === 'conf' ? G.t : (G.marks.decide || 0) + G.t));
+  tag(c, w < 480 ? 'Impact in' : 'First impact in', w - 62, 13, C.red, 'right'); tag(c, pad2(Math.floor(left / 60)) + ':' + pad2(Math.floor(left % 60)), w - 10, 13, C.red, 'right', true);
+  if (ox >= 118) {
+    tri([16, h2 - 44], C.dim); tag(c, 'Missile field', 27, h2 - 44);
+    dia([16, h2 - 28], C.dim); tag(c, 'Bomber base', 27, h2 - 28);
+    subShape(c, 16, h2 - 12, 16, C.dim); tag(c, 'Submarine at sea', 27, h2 - 12);
+  }
+}
+
+function sceneSilo(c, w, h2, t, now, dt) {
+  const gy = Math.round(h2 * .4), ev = SC.ev, p = prog();
+  sky(c, w, gy, t); earth(c, w, h2, gy);
+  const L = ev.launchAt ? (now - ev.launchAt) / 1000 : p >= 4 ? 99 : -1;
+  // launch control center
+  const cw = Math.min(150, w * .3), ch = Math.min(46, (h2 - gy) * .4), cx = w * .06, cy = gy + (h2 - gy) * .36, bx = cx + cw / 2, glow = ev.hold || 0;
+  c.fillStyle = '#1b211f'; c.fillRect(bx - 16, gy - 11, 32, 11); c.strokeStyle = rgba(C.line, .6); c.strokeRect(bx - 15.5, gy - 10.5, 32, 11);
+  c.fillStyle = rgba(C.amber, .85); c.fillRect(bx - 10, gy - 7, 4, 3); c.fillRect(bx + 6, gy - 7, 4, 3);
+  c.strokeStyle = rgba(C.line, .3); c.beginPath(); c.moveTo(bx - 4, gy); c.lineTo(bx - 4, cy); c.moveTo(bx + 4, gy); c.lineTo(bx + 4, cy); c.stroke();
+  rr(c, cx, cy, cw, ch, ch / 2); c.fillStyle = p >= 1 ? '#3d3420' : '#1b211f'; c.fill();
+  c.strokeStyle = glow > 0 ? rgba(C.red, .5 + .5 * glow) : rgba(C.line, .7); c.lineWidth = glow > 0 ? 3 : 1.2; c.stroke(); c.lineWidth = 1;
+  for (const s of [-1, 1]) {
+    const px = bx + s * cw * .17, py = cy + ch * .64;
+    c.fillStyle = rgba(C.line, .9); c.beginPath(); c.arc(px, py - ch * .3, ch * .09, 0, 7); c.fill(); c.fillRect(px - ch * .1, py - ch * .18, ch * .2, ch * .32);
+    c.fillStyle = glow > 0 ? C.red : p >= 2 ? C.amber : C.dim; c.fillRect(px + s * ch * .34 - ch * .08, py - ch * .34, ch * .16, ch * .48);
+  }
+  tag(c, 'Launch control center', bx, cy + ch + 11, C.dim, 'center');
+  // buried cable
+  const sx = w * .7, sw = Math.max(22, Math.min(30, w * .06)), cyy = cy + ch / 2;
+  c.setLineDash([5, 4]); c.strokeStyle = p >= 2 ? rgba(C.amber, .9) : rgba(C.line, .35); c.beginPath(); c.moveTo(cx + cw, cyy); c.lineTo(sx - sw / 2, cyy); c.stroke(); c.setLineDash([]);
+  if (p >= 2 && L < 0) { const x = cx + cw + (sx - sw / 2 - cx - cw) * fr(t * .7); c.fillStyle = C.amber; c.beginPath(); c.arc(x, cyy, 2.5, 0, 7); c.fill(); }
+  tag(c, 'Buried cable', (cx + cw + sx - sw / 2) / 2, cyy - 9, p >= 2 ? C.amber : C.dim, 'center');
+  // silo and missile
+  const bot = h2 - 8, ml = Math.min(bot - gy - 14, 100), rise = L > .5 ? 170 * (L - .5) * (L - .5) : 0, my = gy + 8 - rise;
+  c.fillStyle = '#090b0a'; c.fillRect(sx - sw / 2, gy, sw, bot - gy); c.strokeStyle = rgba(C.line, .6); c.strokeRect(sx - sw / 2 + .5, gy + .5, sw, bot - gy);
+  if (L > .5 && my + ml < gy) { c.strokeStyle = rgba(C.line, clamp01(1 - (L - 3) / 5) * .5); c.lineWidth = 3; c.beginPath(); c.moveTo(sx, gy); c.lineTo(sx, Math.max(-10, my + ml)); c.stroke(); c.lineWidth = 1; }
+  if (my + ml > -60) missile(c, sx, my, ml, sw * .42, p >= 2 ? '#e9e4d2' : '#aeb3ab', L > .5, t);
+  if (L > .5 && L < 2.8) for (let i = 0; i < 2; i++) puff(sx + (Math.random() - .5) * sw, gy - 2, (Math.random() - .5) * 90, -12 - Math.random() * 45, 1.9, 5 + Math.random() * 6, '#c9c7bb');
+  c.fillStyle = '#5e6660'; c.fillRect(sx - sw / 2 - 5 + clamp01(L / .4) * (sw + 12), gy - 5, sw + 10, 5);
+  tag(c, L > 0 && L < 4 ? 'Missile away' : p >= 2 && L < 0 ? 'Enabled' : 'Silo', sx + sw / 2 + 8, gy + 13, L > 0 && L < 4 ? C.red : p >= 2 && L < 0 ? C.amber : C.dim);
+  // other silos in the flight, miles away
+  [[.87, .9], [.95, 1.5]].forEach(([fx, dl]) => {
+    const x = w * fx; c.fillStyle = '#5e6660'; c.fillRect(x - 6, gy - 2, 12, 2);
+    if (L > dl) {
+      const hg = 120 * Math.pow(L - dl, 1.5), a = clamp01(1 - (L - dl - 3) / 5);
+      c.strokeStyle = rgba(C.line, .45 * a); c.beginPath(); c.moveTo(x, gy - 2); c.lineTo(x, Math.max(-5, gy - 2 - hg)); c.stroke();
+      if (hg < gy + 10) { c.fillStyle = C.amber; c.fillRect(x - 1, gy - 6 - hg, 2, 6); }
+    }
+  });
+  drawParts(c, dt);
+}
+
+function sceneSub(c, w, h2, t, now, dt) {
+  const y0 = Math.round(h2 * .28), ev = SC.ev, st = G.phase === 'play' ? G.st : 0;
+  sky(c, w, y0 + 4, t, 30); water(c, w, h2, y0, t);
+  const dy = d => y0 + 16 + (d - 110) / 100 * (h2 - y0 - 38);
+  const d = ev.depth != null ? ev.depth : st >= 2 ? 160 : 196;
+  const L = Math.min(250, w * .5), x = w * .54, y = dy(d), r = L * .045, H = L * .09, sailX = x + L * .24, deckY = y - r - H * .22;
+  if (st >= 1) {
+    const a = dy(150), b = dy(170), inBand = d >= 150 && d <= 170;
+    c.fillStyle = rgba(C.go, inBand ? .16 : .08); c.fillRect(0, a, w, b - a);
+    c.setLineDash([6, 5]); c.strokeStyle = rgba(C.go, .75); c.beginPath(); c.moveTo(0, a + .5); c.lineTo(w, a + .5); c.moveTo(0, b + .5); c.lineTo(w, b + .5); c.stroke(); c.setLineDash([]);
+    tag(c, 'Launch depth', 10, a - 8, C.go);
+  }
+  if (st === 0) {
+    c.save(); c.beginPath(); c.rect(0, y0, w, h2 - y0); c.clip();
+    for (let i = 0; i < 4; i++) { const u = fr(t * .35 + i / 4); c.strokeStyle = rgba(C.amber, .6 * (1 - u)); c.lineWidth = 1.5; c.beginPath(); c.arc(w * .08, y0 - 12, 24 + u * w * .55, .1 * Math.PI, .5 * Math.PI); c.stroke(); }
+    c.restore(); c.lineWidth = 1; tag(c, 'VLF radio', w * .08 + 30, y0 + 14, C.amber);
+    c.strokeStyle = rgba(C.line, .5); c.beginPath(); c.moveTo(sailX, y - r - H * .95); c.quadraticCurveTo(x - L * .2, y - r - H * 1.9, x - L * .66, y0 + 12); c.stroke();
+    tag(c, 'Key safe', w - 58, 13, C.dim, 'right');
+    for (let i = 0; i < 3; i++) { c.fillStyle = i < (ev.locks || 0) ? C.go : '#3b413e'; c.fillRect(w - 50 + i * 14, 8, 10, 10); }
+  }
+  subShape(c, x, y, L, C.hull);
+  const hx = k => sailX - L * .11 - k * (L * .31 / 7), fired = k => ev.fireAt && now - ev.fireAt - 200 - k * 260 > 0;
+  for (let k = 0; k < 8; k++) {
+    const on = st === 1 ? k < (ev.ready || 0) * 8 : st >= 2;
+    c.fillStyle = fired(k) ? C.red : on ? C.amber : '#1a2428'; c.fillRect(hx(k) - L * .012, deckY - 1.5, L * .024, 3);
+  }
+  if (ev.fireAt) for (let k = 0; k < 8; k++) {
+    const u = (now - ev.fireAt - 200 - k * 260) / 1000; if (u < 0) continue;
+    const X = hx(k);
+    if (u < .35) {
+      const yy = deckY + (y0 - deckY) * (u / .35); missile(c, X, yy - 14, 14, 4.4, '#e9e4d2', false, t);
+      puff(X + (Math.random() - .5) * 6, yy + 6, (Math.random() - .5) * 12, -28, .7, 2.5, '#9fd3e0');
+    } else {
+      if (!ev.spl) ev.spl = [];
+      if (!ev.spl[k]) { ev.spl[k] = 1; for (let j = 0; j < 9; j++) puff(X, y0, (Math.random() - .5) * 100, -30 - Math.random() * 60, .8, 2.6, '#e8f6fa'); }
+      const v = u - .35, yy = y0 - 8 - 300 * v * v - 40 * v;
+      c.strokeStyle = rgba(C.line, clamp01(1 - (u - 2) / 4) * .4); c.lineWidth = 2; c.beginPath(); c.moveTo(X, y0); c.lineTo(X, Math.max(-5, yy)); c.stroke(); c.lineWidth = 1;
+      if (yy > -40) { missile(c, X, yy - 14, 14, 4.4, '#e9e4d2', v > .08, t); if (v > .08) puff(X, yy + 8, (Math.random() - .5) * 30, 14, 1.3, 4 + Math.random() * 3, '#c9c7bb'); }
+    }
+  }
+  tag(c, 'Depth ' + Math.round(d) + ' ft', 10, h2 - 10, C.line);
+  drawParts(c, dt);
+}
+
+function sceneBomber(c, w, h2, t, now, dt) {
+  const ev = SC.ev, st = G.phase === 'play' ? G.st : 0, p = prog();
+  if (st <= 1) {
+    const gy = Math.round(h2 * .8);
+    sky(c, w, gy, t); c.fillStyle = '#161b19'; c.fillRect(0, gy, w, h2 - gy);
+    c.strokeStyle = rgba(C.line, .5); c.beginPath(); c.moveTo(0, gy + .5); c.lineTo(w, gy + .5); c.stroke();
+    if (st === 0) {
+      for (let i = 0; i < 9; i++) { c.fillStyle = rgba(C.amber, .7); c.fillRect(w * (.04 + i * .115), gy + 7, 3, 2); }
+      planeFront(c, w / 2, gy, Math.min(w * .92, 540), ev.eng, t);
+      const on = REDUCED || fr(now / 500) < .5, kx = Math.max(14, w * .04);
+      c.fillStyle = C.metal; c.fillRect(kx, gy - 34, 2, 34);
+      if (on) { c.fillStyle = rgba(C.red, .22); c.beginPath(); c.arc(kx + 1, gy - 36, 12, 0, 7); c.fill(); }
+      c.fillStyle = on ? C.red : '#5a1f19'; c.beginPath(); c.arc(kx + 1, gy - 36, 4, 0, 7); c.fill();
+      tag(c, 'Alert pad', 10, h2 - 9);
+    } else {
+      for (let x = 10; x < w; x += 26) { c.fillStyle = rgba(C.line, .7); c.fillRect(x, gy + 6, 2, 2); }
+      const Lp = Math.min(110, w * .2), base = ev.m0 || now;
+      const roll = (x0, u, me) => {
+        if (u < 0) u = 0;
+        const s = 34 * u * u, lift = w * .3, x = x0 + s; let y = gy, ang = 0;
+        if (s > lift) { y = gy - (s - lift) * .32; ang = -Math.min(.22, (s - lift) * .004); }
+        if (x > w + Lp) return;
+        planeSide(c, x, y, Lp, ang, s <= lift + 40);
+        if (u > 0 && Math.random() < .6) puff(x - Lp * .2, y - Lp * .05, -34, -8, 1.3, 4 + Math.random() * 3, '#77776e');
+        if (me) tag(c, 'You', x, y - Lp * .42, C.amber, 'center');
+      };
+      roll(w * .36, (now - base) / 1000 + 1);
+      roll(w * .21, ev.twoAt ? (now - ev.twoAt) / 1000 : 0);
+      roll(w * .04 + Lp * .5, ev.rollAt ? (now - ev.rollAt) / 1000 : 0, true);
+      tag(c, 'Runway', 10, h2 - 9);
+    }
+  } else {
+    sky(c, w, h2, t, 70);
+    for (let i = 0; i < 10; i++) {
+      const span = w + 240, cx = ((hash(i) * span - t * 14 * (.6 + hash(i + 3) * .6)) % span + span) % span - 120;
+      c.fillStyle = 'rgba(52,70,80,.85)'; c.beginPath(); c.ellipse(cx, h2 * .76 + hash(i + 5) * h2 * .1, 50 + 60 * hash(i + 7), 8 + 6 * hash(i + 8), 0, 0, 7); c.fill();
+    }
+    const Lp = Math.min(170, w * .36), px = w * .36, py = h2 * .5 + 2 * Math.sin(t * 1.2), unlocked = ev.consentAt || p >= 4;
+    c.strokeStyle = rgba(C.line, .16); c.lineWidth = 2; c.beginPath();
+    for (const o of [.02, -.13]) { c.moveTo(px + Lp * o - Lp * .05, py - Lp * .035); c.lineTo(-10, py - Lp * .035 + 6); }
+    c.stroke(); c.lineWidth = 1;
+    planeSide(c, px, py, Lp, 0, false, '#56666c');
+    if (unlocked) { c.fillStyle = C.red; c.fillRect(px - Lp * .07, py - Lp * .075, Lp * .05, 3); c.fillRect(px - Lp * .17, py - Lp * .05, Lp * .05, 3); }
+    if (ev.copying) for (let i = 0; i < 3; i++) { const u = fr(t * .5 + i / 3); c.strokeStyle = rgba(C.amber, .7 * (1 - u)); c.lineWidth = 1.5; c.beginPath(); c.arc(w + 16, -12, 30 + u * w * .7, .55 * Math.PI, .95 * Math.PI); c.stroke(); c.lineWidth = 1; }
+    // track to the control point
+    const ty = h2 - 13, x0 = w * .08, x1 = w * .92, cpx = x0 + (x1 - x0) * .78;
+    c.fillStyle = 'rgba(15,21,20,.78)'; c.fillRect(0, h2 - 34, w, 34);
+    c.strokeStyle = rgba(C.line, .6); c.beginPath(); c.moveTo(x0, ty + .5); c.lineTo(x1, ty + .5); c.moveTo(cpx + .5, ty - 6); c.lineTo(cpx + .5, ty + 6); c.stroke();
+    let kk = st === 2 ? .68 : .73; if (ev.consentAt) kk = .73 + .17 * clamp01((now - ev.consentAt) / 1800); else if (p >= 4) kk = .9;
+    const mx = x0 + (x1 - x0) * kk, past = mx > cpx;
+    c.fillStyle = past ? C.red : C.amber; c.beginPath(); c.moveTo(mx + 6, ty); c.lineTo(mx - 5, ty - 5); c.lineTo(mx - 5, ty + 5); c.fill();
+    tag(c, 'Base', x0, ty - 12); tag(c, past ? 'Past the control point' : 'Control point', cpx, ty - 12, past ? C.red : C.dim, past ? 'right' : 'center');
+  }
+  drawParts(c, dt);
+}
+
+function sceneTriad(c, w, h2, t, now, dt) {
+  const after = G.phase === 'debrief', gy = Math.round(h2 * .46);
+  sky(c, w, gy + 4, t, 80); water(c, w, h2, gy, t, w * .3);
+  const g = c.createLinearGradient(0, gy, 0, h2); g.addColorStop(0, '#2b2a21'); g.addColorStop(1, '#12120d');
+  c.fillStyle = g; c.beginPath(); c.moveTo(0, gy); c.lineTo(w * .36, gy); c.quadraticCurveTo(w * .43, gy + 2, w * .47, gy + (h2 - gy) * .55); c.lineTo(w * .52, h2); c.lineTo(0, h2); c.fill();
+  c.strokeStyle = rgba(C.line, .55); c.beginPath(); c.moveTo(0, gy + .5); c.lineTo(w * .36, gy + .5); c.stroke();
+  const sw = Math.max(14, Math.min(22, w * .045)), sx = w * .25, bot = h2 - 10, cw = Math.min(78, w * .15), ch = cw * .3, cx = w * .04, cy = gy + (h2 - gy) * .42;
+  rr(c, cx, cy, cw, ch, ch / 2); c.fillStyle = '#3d3420'; c.fill(); c.strokeStyle = rgba(C.line, .7); c.stroke();
+  c.setLineDash([4, 4]); c.strokeStyle = rgba(C.amber, .8); c.beginPath(); c.moveTo(cx + cw, cy + ch / 2); c.lineTo(sx - sw / 2, cy + ch / 2); c.stroke(); c.setLineDash([]);
+  c.fillStyle = '#090b0a'; c.fillRect(sx - sw / 2, gy, sw, bot - gy); c.strokeStyle = rgba(C.line, .6); c.strokeRect(sx - sw / 2 + .5, gy + .5, sw, bot - gy);
+  if (!after) missile(c, sx, gy + 6, Math.min(bot - gy - 10, 74), sw * .42, '#e9e4d2', false, t);
+  c.fillStyle = '#5e6660'; c.fillRect(sx - sw / 2 - 4 + (after ? sw + 8 : 0), gy - 4, sw + 8, 4);
+  const L = Math.min(220, w * .36), ux = w * .74, uy = gy + (h2 - gy) * .56;
+  subShape(c, ux, uy, L, C.hull);
+  const Lp = Math.min(120, w * .22), bx = w * .58 + 12 * Math.sin(t * .25), by = gy * .52 + 2 * Math.sin(t * .9);
+  c.strokeStyle = rgba(C.line, .16); c.lineWidth = 2; c.beginPath(); c.moveTo(bx - Lp * .1, by - Lp * .035); c.lineTo(bx - Lp * 1.6, by - Lp * .035 + 5); c.stroke(); c.lineWidth = 1;
+  planeSide(c, bx, by, Lp, 0, false, '#56666c');
+  if (after) {
+    c.strokeStyle = rgba(C.line, .4); c.lineWidth = 2;
+    const trail = X => { c.beginPath(); c.moveTo(X, gy); c.quadraticCurveTo(X + 6, gy * .4, X + 50, -6); c.stroke(); };
+    trail(sx); for (let k = 0; k < 3; k++) trail(ux - L * .05 - k * L * .09);
+    c.lineWidth = 1;
+  }
+  tag(c, 'Land', 10, gy - 10, C.line); tag(c, 'Sea', w - 10, gy + 15, C.line, 'right'); tag(c, 'Air', w - 10, 13, C.line, 'right');
+}
+const SCENES = { map: sceneMap, silo: sceneSilo, sub: sceneSub, bomber: sceneBomber, triad: sceneTriad };
+
+/* ================= instruments ================= */
+function conference(el, api) {
+  const lines = [
+    ['NMCC', 'This is the National Military Command Center. Warning sensors show missiles inbound to the United States. Confidence is high. First impact in 24 minutes.'],
+    ['STRATCOM', 'I recommend Option 7. It uses all three legs. The land-based missiles should be out of their silos before anything arrives.'],
+    ['SecDef', 'We can advise you. The decision is yours alone.']
+  ];
+  const on = [lamp('NMCC', 'white'), lamp('STRATCOM', 'white'), lamp('SecDef', 'white'), lamp('Chairman', 'white', true)];
+  const log = h('div', {});
+  let i = 0;
+  const btn = h('button', { class: 'btn', type: 'button', text: 'Hear the watch officer' });
+  btn.addEventListener('click', () => {
+    lit(on[i]); log.append(h('p', { class: 'voice' }, h('span', { class: 'who', text: lines[i][0] }), lines[i][1])); i++; SC.ev.spoke = i;
+    if (i === 1) btn.textContent = 'Hear Strategic Command';
+    else if (i === 2) btn.textContent = 'Hear the Secretary of Defense';
+    else { btn.remove(); api.done(); }
+  });
+  el.append(h('div', { class: 'lamps' }, on), log, btn);
+}
+function satchel(el, api) {
+  let n = 0;
+  const mk = () => h('button', { class: 'latch', type: 'button', text: 'Latch', onclick: ev => { const b = ev.currentTarget; if (b.classList.contains('open')) return; b.classList.add('open'); b.textContent = 'Open'; if (++n === 2) api.later(api.done, 250); } });
+  el.append(h('div', { class: 'satchel' }, h('div', { class: 'satchel-handle' }),
+    h('div', { class: 'satchel-body' }, mk(), h('span', { class: 'satchel-tag', text: 'Presidential emergency satchel' }), mk())));
+}
+function decide(el, api) {
+  el.append(
+    h('div', { class: 'paper', style: 'max-width:520px' },
+      h('span', { class: 'plate', text: 'Option 7' }),
+      h('dl', { class: 'sheet', style: 'margin:12px 0 0' },
+        h('dt', { text: 'Land' }), h('dd', { text: 'Minuteman III missiles in silos. Away within minutes. Cannot be recalled.' }),
+        h('dt', { text: 'Sea' }), h('dd', { text: 'Trident II missiles on submarines at sea. Away in about a quarter of an hour. Cannot be recalled.' }),
+        h('dt', { text: 'Air' }), h('dd', { text: 'Bombers with cruise missiles and bombs. Hours from launch points. Can be recalled.' }))),
+    h('div', { class: 'row' },
+      h('button', { class: 'btn red', type: 'button', text: 'Order Option 7', onclick: () => api.done() }),
+      h('button', { class: 'btn quiet', type: 'button', text: 'Give no order', onclick: () => { RT.running = false; go('noorder'); } })));
+}
+function authPresident(el, api) {
+  let misses = 0;
+  el.append(biscuit('pick', (i, b) => {
+    if (i === G.live) { b.classList.add('live'); el.querySelectorAll('button.code').forEach(x => x.disabled = true); api.done(); }
+    else {
+      b.classList.add('miss'); b.disabled = true; misses++;
+      api.error(15, misses >= 2 ? 'Not that one. Your aide reminds you: row ' + (Math.floor(G.live / 3) + 1) + ' of the card.' : 'The watch officer does not accept that code.');
+    }
+  }));
+}
+function giveOrder(el, api) {
+  el.append(holdButton('Hold to say: I authorize Option 7', 1800, () => { SC.ev.orderAt = performance.now(); api.done(); }, 'red'));
+}
+
+function formatMsg(el, api) {
+  const e = G.eam, want = [e.pre, e.opt, e.tim, e.auth, e.unl], names = ['Preamble', 'Option', 'Timing', 'Authenticator', 'Unlock'];
+  let i = 0;
+  const slots = names.map(n => h('span', { class: 'grp slot' }, h('small', { text: n }), h('span', { text: '······' })));
+  const mark = () => slots.forEach((s, k) => { s.classList.toggle('hot', k === i); s.classList.toggle('ok', k < i); });
+  const chips = shuffle([e.pre, e.preX, e.preT, e.opt, e.opt6, e.opt8, e.tim, e.timD, e.auth, e.unl]).map(v => h('button', { class: 'grp', type: 'button', text: v, onclick: ev => {
+    if (i >= 5) return;
+    if (v === want[i]) { slots[i].lastChild.textContent = v; ev.currentTarget.disabled = true; i++; SC.ev.fields = i; mark(); if (i === 5) api.done(); }
+    else api.error(8, 'That group does not belong in the ' + names[i].toLowerCase() + ' field.');
+  } }));
+  mark();
+  el.append(
+    h('div', { class: 'paper' }, h('span', { class: 'plate', text: 'Code sheet' }),
+      h('dl', { class: 'sheet', style: 'margin:10px 0 0' },
+        h('dt', { text: 'Preamble' }), h('dd', {}, 'Exercise ', h('b', { text: e.preX }), ' · Execute ', h('b', { text: e.pre }), ' · Terminate ', h('b', { text: e.preT })),
+        h('dt', { text: 'Option' }), h('dd', {}, '6 ', h('b', { text: e.opt6 }), ' · 7 ', h('b', { text: e.opt }), ' · 8 ', h('b', { text: e.opt8 })),
+        h('dt', { text: 'Timing' }), h('dd', {}, 'Delayed ', h('b', { text: e.timD }), ' · Immediate ', h('b', { text: e.tim })),
+        h('dt', { text: 'Authenticator' }), h('dd', {}, h('b', { text: e.auth })),
+        h('dt', { text: 'Unlock' }), h('dd', {}, h('b', { text: e.unl })))),
+    h('div', {}, h('p', { class: 'howto', style: 'margin:0 0 8px', text: 'Message, left to right:' }), h('div', { class: 'slots' }, slots)),
+    h('div', {}, h('p', { class: 'howto', style: 'margin:0 0 8px', text: 'Code groups on the desk:' }), h('div', { class: 'groups' }, chips)));
+}
+function verifyMsg(el, api) {
+  const e = G.eam, src = [e.pre, e.opt, e.tim, e.auth, e.unl], bad = rnd(5);
+  const garble = s => { for (let j = 0; j < s.length - 1; j++) if (s[j] !== s[j + 1]) return s.slice(0, j) + s[j + 1] + s[j] + s.slice(j + 2); return s.slice(0, -1) + (s.slice(-1) === '1' ? '2' : '1'); };
+  const keyed = src.map((s, k) => k === bad ? garble(s) : s);
+  let over = false;
+  el.append(
+    h('div', {}, h('p', { class: 'howto', style: 'margin:0 0 8px', text: 'From the code sheet:' }), h('div', { class: 'groups' }, src.map(s => h('span', { class: 'grp', text: s })))),
+    h('div', {}, h('p', { class: 'howto', style: 'margin:0 0 8px', text: 'As keyed into the terminal:' }),
+      h('div', { class: 'groups' }, keyed.map((s, k) => h('button', { class: 'grp', type: 'button', text: s, onclick: ev => {
+        if (over) return;
+        if (k === bad) { over = true; ev.currentTarget.textContent = src[k]; ev.currentTarget.classList.add('ok'); api.done(); }
+        else api.error(8, 'That group matches the sheet. Look again.');
+      } })))));
+}
+function transmit(el, api) {
+  const ch = [lamp('Satellite', 'go'), lamp('VLF radio', 'go'), lamp('HF radio', 'go'), lamp('Buried cable', 'go')];
+  const rx = [lamp('45 launch control centers', 'white'), lamp('Submarines on patrol', 'white'), lamp('Bomber force', 'white')];
+  const btn = h('button', { class: 'btn red', type: 'button', text: 'Transmit' });
+  btn.addEventListener('click', () => {
+    btn.disabled = true; SC.ev.txAt = performance.now();
+    ch.forEach((l, k) => api.later(() => lit(l), 250 + k * 280));
+    rx.forEach((l, k) => api.later(() => lit(l), 1500 + k * 380));
+    api.later(api.done, 2900);
+  });
+  el.append(eamPaper(), btn, h('div', { class: 'lamps' }, ch), h('div', { class: 'lamps' }, rx));
+}
+
+function safeAuth(el, api) {
+  const body = h('div', { class: 'row' });
+  const mine = h('button', { class: 'lock', type: 'button', text: 'Your padlock' });
+  const theirs = h('button', { class: 'lock', type: 'button', text: "Deputy's padlock", disabled: true });
+  mine.addEventListener('click', () => {
+    if (mine.classList.contains('open')) return;
+    mine.classList.add('open'); mine.disabled = true;
+    api.later(() => {
+      theirs.classList.add('open');
+      const snap = h('button', { class: 'btn quiet', type: 'button', style: 'background:#f2eedf', text: 'Snap open the sealed authenticator' });
+      snap.addEventListener('click', () => {
+        snap.replaceWith(h('span', { class: 'grp hot' }, h('small', { text: 'Sealed authenticator' }), G.eam.auth));
+        verdict.hidden = false;
+      });
+      body.append(snap);
+    }, 500);
+  });
+  let over = false;
+  const verdict = h('div', { class: 'row', hidden: true },
+    h('button', { class: 'btn', type: 'button', text: 'Message valid', onclick: () => { if (!over) { over = true; api.done(); } } }),
+    h('button', { class: 'btn quiet', type: 'button', text: 'Not valid', onclick: () => { if (!over) api.error(10, 'Your deputy reads them as identical. Compare again.'); } }));
+  el.append(eamPaper('auth'),
+    h('div', { class: 'safe' }, h('span', { class: 'safe-title', text: 'Emergency war order safe' }), h('div', { class: 'row' }, mine, theirs), body),
+    verdict);
+}
+function enable(el, api) {
+  const want = G.eam.unl, val = [0, 0, 0, 0, 0, 0];
+  const outs = val.map(() => h('output', { text: '0' }));
+  const set = (k, v) => { val[k] = (v + 10) % 10; outs[k].textContent = val[k]; };
+  let cur = 0, over = false;
+  const en = lamp('Enabled', 'go');
+  const check = () => {
+    if (over) return;
+    if (val.join('') === want) { over = true; lit(en); api.done(); }
+    else api.error(10, 'The console rejects ' + val.join('') + '. Check it against the unlock group.');
+  };
+  el.append(eamPaper('unl'),
+    h('div', { class: 'wheels' }, val.map((_, k) => h('div', { class: 'wheel' },
+      h('button', { type: 'button', 'aria-label': 'Wheel ' + (k + 1) + ' up', text: '▲', onclick: () => set(k, val[k] + 1) }), outs[k],
+      h('button', { type: 'button', 'aria-label': 'Wheel ' + (k + 1) + ' down', text: '▼', onclick: () => set(k, val[k] - 1) })))),
+    h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', text: 'Insert code', onclick: check }), en));
+  api.keys(e => {
+    if (/^[0-9]$/.test(e.key)) { set(cur, +e.key); cur = (cur + 1) % 6; }
+    else if (e.key === 'Backspace') { cur = (cur + 5) % 6; set(cur, 0); }
+  });
+}
+function keyTurn(el, api) {
+  const count = [lamp('3'), lamp('2'), lamp('1'), lamp('Turn', 'red')];
+  const dep = lamp("Deputy's keys", 'red'), vote = lamp('Launch vote sent', 'go');
+  const mkPad = (name, key) => h('div', { class: 'pad', role: 'button', tabindex: '0', 'aria-label': name + ', hold key ' + key }, h('span', { class: 'pad-name', text: name }), h('span', { class: 'keyhole' }, h('i')), h('kbd', { text: key }));
+  const pads = { L: mkPad('Launch key', 'F'), R: mkPad('Co-op switch', 'J') };
+  const bar = h('i'); const barWrap = h('div', { class: 'bar' }, bar);
+  const down = { L: false, R: false }, at = { L: 0, R: 0 };
+  let phase = 'idle', markAt = 0, holdAt = 0, one = false;
+  const paint = () => { for (const s of ['L', 'R']) pads[s].classList.toggle('down', down[s]); };
+  const press = s => { if (down[s]) return; down[s] = true; at[s] = performance.now(); if (one && s === 'L') { down.R = true; at.R = at.L; } paint(); };
+  const release = s => {
+    if (!down[s]) return; down[s] = false; if (one && s === 'L') down.R = false; paint();
+    if (phase === 'hold') fail('The keys were released before the vote registered.');
+  };
+  for (const s of ['L', 'R']) {
+    const p = pads[s];
+    p.addEventListener('pointerdown', e => { e.preventDefault(); try { p.setPointerCapture(e.pointerId); } catch (_) {} press(s); });
+    p.addEventListener('pointerup', () => release(s)); p.addEventListener('pointercancel', () => release(s));
+    p.addEventListener('contextmenu', e => e.preventDefault());
+  }
+  const sideOf = e => { const k = (e.key || '').toLowerCase(); return k === 'f' ? 'L' : k === 'j' ? 'R' : null; };
+  api.keys(e => { const s = sideOf(e); if (s && !e.repeat) press(s); }, e => { const s = sideOf(e); if (s) release(s); });
+  const ready = h('button', { class: 'btn', type: 'button', text: 'Tell the deputy you are ready' });
+  function startCount() {
+    if (phase === 'done') return;
+    phase = 'count'; count.forEach(c => lit(c, false)); lit(dep, false); bar.style.width = '0';
+    count.forEach((c, k) => api.later(() => {
+      lit(c);
+      if (k === 3) { markAt = performance.now(); phase = 'window'; lit(dep); api.later(judge, 750); }
+    }, 500 + k * 700));
+  }
+  function judge() {
+    if (phase !== 'window') return;
+    if (down.L && down.R && at.L >= markAt - 300 && at.R >= markAt - 300) { phase = 'hold'; holdAt = performance.now(); }
+    else fail(down.L && down.R ? 'You turned before the count finished. Both officers must turn together.' : 'Both controls were not turned on the count.');
+  }
+  function fail(msg) { phase = 'idle'; SC.ev.hold = 0; api.error(5, msg + ' The deputy counts again.'); bar.style.width = '0'; api.later(startCount, 1700); }
+  api.frame((dt, now) => {
+    if (phase !== 'hold') return;
+    const p = Math.min(1, (now - holdAt) / 2000); bar.style.width = (p * 100) + '%'; SC.ev.hold = p;
+    if (p >= 1) { phase = 'done'; lit(vote); api.done(); }
+  });
+  ready.addEventListener('click', () => { ready.disabled = true; startCount(); });
+  const oneBtn = h('button', { class: 'btn quiet', type: 'button', style: 'font-size:.8rem;padding:7px 10px', text: 'One finger only? Link both controls' });
+  oneBtn.addEventListener('click', () => { one = true; oneBtn.disabled = true; oneBtn.textContent = 'Controls linked: hold the launch key'; });
+  el.append(h('div', { class: 'row' }, ready, h('div', { class: 'lamps' }, count)),
+    h('div', { class: 'turn' }, pads.L, pads.R), barWrap,
+    h('div', { class: 'lamps' }, dep, vote), oneBtn);
+}
+function launchBoard(el, api) {
+  const v1 = lamp('Vote 1 · this capsule', 'go', true), v2 = lamp('Vote 2 · second capsule', 'go'), lip = lamp('Launch in process');
+  const silos = Array.from({ length: 10 }, (_, k) => lamp('Silo ' + pad2(k + 1), 'white'));
+  api.later(() => lit(v2), 1500); api.later(() => lit(lip), 2300); api.later(() => { SC.ev.launchAt = performance.now(); }, 2900);
+  silos.forEach((s, k) => api.later(() => { s.textContent = 'Away'; lit(s); }, 3100 + k * 240));
+  api.later(api.done, 3100 + 10 * 240 + 300);
+  el.append(h('div', { class: 'lamps' }, v1, v2, lip), h('div', { class: 'grid5' }, silos));
+}
+
+function dialSafe(el, api) {
+  const combo = G.eam.unl.slice(0, 3).split('').map(Number);
+  let i = 0, a = 0, dir = 1, over = false;
+  const nums = Array.from({ length: 10 }, (_, n) => h('span', { class: 'dial-n', style: '--a:' + (n * 36) + 'deg', text: n }));
+  const hand = h('div', { class: 'dial-hand' });
+  const face = h('div', { class: 'dial', 'data-idx': '0' }, nums, hand);
+  const cells = combo.map(n => h('span', { class: 'grp', text: n }));
+  const paint = () => { nums.forEach((n, k) => n.classList.toggle('want', i < 3 && k === combo[i])); cells.forEach((c, k) => { c.classList.toggle('hot', k === i); c.classList.toggle('ok', k < i); }); };
+  const idxNow = () => Math.round((((a % 360) + 360) % 360) / 36) % 10;
+  const stop = () => {
+    if (over) return;
+    const idx = idxNow();
+    if (idx === combo[i]) { i++; SC.ev.locks = i; dir = -dir; paint(); if (i === 3) { over = true; api.frame(null); api.done(); } }
+    else api.error(4, 'The dial stopped on ' + idx + '. It needs ' + combo[i] + '.');
+  };
+  const btn = h('button', { class: 'btn', type: 'button', text: 'Stop the dial' });
+  btn.addEventListener('click', stop);
+  api.keys(e => { if (e.key === ' ' && e.target.tagName !== 'BUTTON' && !e.repeat) { e.preventDefault(); stop(); } });
+  api.frame(dt => { a += dir * 150 * dt; hand.style.transform = 'rotate(' + a + 'deg)'; face.dataset.idx = idxNow(); });
+  paint();
+  el.append(eamPaper('unl'), h('div', { class: 'row' }, h('span', { class: 'howto', style: 'margin:0', text: 'Combination:' }), h('div', { class: 'groups' }, cells)), face, btn);
+}
+function hover(el, api) {
+  const LO = 150, HI = 170;
+  let d = 196, v = 0, ctl = 0, t = Math.random() * 6, ready = 0, over = false;
+  const read = h('span', { class: 'grp', id: 'depthRead' }, h('small', { text: 'Depth, feet' }), h('span', { text: '196' }));
+  const bar = h('i'); const lampQ = lamp('Condition 1SQ', 'go');
+  SC.ev.depth = d; SC.ev.ready = 0;
+  const mk = (label, dirn) => {
+    const b = h('button', { class: 'btn holdkey', type: 'button', text: label });
+    const on = e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (_) {} ctl = dirn; };
+    const off = () => { if (ctl === dirn) ctl = 0; };
+    b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off);
+    b.addEventListener('contextmenu', e => e.preventDefault());
+    return b;
+  };
+  const keyDir = e => (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') ? -1 : (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') ? 1 : 0;
+  api.keys(e => { const k = keyDir(e); if (k) { e.preventDefault(); ctl = k; } }, e => { const k = keyDir(e); if (k && ctl === k) ctl = 0; });
+  api.frame(dt => {
+    if (over) return;
+    t += dt;
+    const sea = 5 * Math.sin(t * 0.42) + 3.2 * Math.sin(t * 1.1 + 1) + 1.6 * Math.sin(t * 2.6);
+    v += (ctl * 13 + sea) * dt; v *= Math.exp(-1.15 * dt); d += v * dt;
+    if (d < 114) { d = 114; v = 0; } if (d > 206) { d = 206; v = 0; }
+    read.lastChild.textContent = Math.round(d); read.dataset.depth = d.toFixed(1);
+    const inBand = d >= LO && d <= HI;
+    read.classList.toggle('ok', inBand);
+    if (inBand) ready = Math.min(1, ready + dt / 8);
+    bar.style.width = (ready * 100) + '%'; SC.ev.depth = d; SC.ev.ready = ready;
+    if (ready >= 1) { over = true; lit(lampQ); api.frame(null); api.done(); }
+  });
+  el.append(h('div', { class: 'row' }, mk('\u25b2 Rise', -1), mk('\u25bc Sink', 1), read),
+    h('div', { style: 'width:100%' }, h('p', { class: 'howto', style: 'margin:0 0 6px', text: 'Missile readiness:' }), h('div', { class: 'bar' }, bar)), lampQ);
+}
+function fire(el, api) {
+  const perm = lamp('Fire permission', 'go');
+  const tubes = Array.from({ length: 8 }, (_, k) => lamp('Tube ' + (k + 1), 'white'));
+  const key = h('div', { class: 'pad', role: 'button', tabindex: '0', style: 'width:150px' }, h('span', { class: 'pad-name', text: "Captain's key" }), h('span', { class: 'keyhole' }, h('i')));
+  const slot = h('div', {});
+  const turn = () => {
+    if (key.classList.contains('down')) return;
+    key.classList.add('down'); lit(perm);
+    slot.append(h('p', { class: 'voice' }, h('span', { class: 'who', text: 'You are now' }), 'the weapons officer, in missile control, holding the trigger.'),
+      holdButton('Hold to squeeze the trigger', 1400, () => {
+        SC.ev.fireAt = performance.now();
+        tubes.forEach((tb, k) => api.later(() => { tb.textContent = 'Away'; lit(tb); }, 200 + k * 260));
+        api.later(api.done, 200 + 8 * 260 + 300);
+      }, 'red'));
+  };
+  key.addEventListener('click', turn);
+  key.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); turn(); } });
+  el.append(h('div', { class: 'row' }, key, perm), slot, h('div', { class: 'grid4' }, tubes));
+}
+
+function engines(el, api) {
+  let n = 0; SC.ev.eng = Array(8).fill(0);
+  const eng = Array.from({ length: 8 }, (_, k) => {
+    const b = h('button', { class: 'lamp go eng', type: 'button', text: 'Eng ' + (k + 1) });
+    b.addEventListener('click', () => {
+      if (b.classList.contains('spool') || b.classList.contains('on')) return;
+      b.classList.add('spool'); SC.ev.eng[k] = 1;
+      api.later(() => { b.classList.remove('spool'); lit(b); SC.ev.eng[k] = 2; if (++n === 8) api.done(); }, 900);
+    });
+    return b;
+  });
+  el.append(h('div', { class: 'lamps' }, lamp('Klaxon', 'red', true)), h('div', { class: 'grid4' }, eng));
+}
+function mito(el, api) {
+  const l = [lamp('Lead: rolling', 'go', true), lamp('Number two', 'go'), lamp('You: number three', 'go')];
+  const bar = h('i'); const wrap = h('div', { class: 'bar', 'data-p': '0' }, bar, h('span', { class: 'zone' }));
+  const btn = h('button', { class: 'btn red', type: 'button', text: 'Release brakes', disabled: true });
+  let phase = 1, p = 0;
+  SC.ev.m0 = performance.now(); SC.ev.twoAt = SC.ev.rollAt = null;
+  api.frame(dt => {
+    if (phase > 2) return;
+    p += dt / 2.6;
+    if (phase === 1 && p >= 1) { l[1].textContent = 'Number two: rolling'; lit(l[1]); phase = 2; p = 0; btn.disabled = false; SC.ev.twoAt = performance.now(); }
+    else if (phase === 2 && p >= 1.35) { api.error(15, 'You held up the stream. The interval restarts.'); p = 0; }
+    bar.style.width = Math.min(100, p * 100) + '%'; wrap.dataset.p = phase === 2 ? p.toFixed(2) : '0';
+  });
+  btn.addEventListener('click', () => {
+    if (phase !== 2) return;
+    if (p < 0.8) { api.error(15, 'Too close behind number two. The interval restarts.'); p = 0; return; }
+    phase = 3; btn.disabled = true; l[2].textContent = 'You: airborne'; lit(l[2]);
+    SC.ev.rollAt = performance.now(); G.marks.air = G.t; api.done();
+  });
+  el.append(h('div', { class: 'lamps' }, l), h('div', {}, h('p', { class: 'howto', style: 'margin:0 0 6px', text: 'Interval since the aircraft ahead:' }), wrap), btn);
+}
+function copyMsg(el, api) {
+  const msg = G.eam.auth.split('');
+  const pool = new Set(msg); const all = (AL + DG).split('');
+  while (pool.size < 12) pool.add(all[rnd(all.length)]);
+  const keys = [...pool].sort();
+  let pos = -1, got = [], over = false;
+  const word = h('div', { class: 'word', 'aria-live': 'assertive', text: ' ' });
+  const cells = msg.map(() => h('span', { class: 'cell' }));
+  const paint = () => cells.forEach((c, k) => { c.textContent = got[k] || ''; c.classList.toggle('bad', false); });
+  const tap = ch => { if (over || pos < 0 || pos > 5 || got[pos]) return; got[pos] = ch; cells[pos].textContent = ch; };
+  const next = () => {
+    pos++;
+    if (pos > 5) return finish();
+    word.textContent = PH[msg[pos]]; word.dataset.ch = msg[pos];
+    api.later(next, 1500);
+  };
+  const finish = () => {
+    SC.ev.copying = false;
+    word.textContent = ' '; delete word.dataset.ch;
+    if (msg.every((c, k) => got[k] === c)) { over = true; cells.forEach(c => c.classList.add('ok')); out.hidden = false; api.done(); }
+    else { cells.forEach((c, k) => c.classList.toggle('bad', got[k] !== msg[k])); api.error(10, 'Your copy has gaps. The broadcast repeats.'); api.later(start, 1800); }
+  };
+  const start = () => { SC.ev.copying = true; pos = -1; got = []; paint(); api.later(next, 700); };
+  const ready = h('button', { class: 'btn', type: 'button', text: 'Ready to copy' });
+  ready.addEventListener('click', () => { ready.disabled = true; start(); });
+  api.keys(e => { const k = (e.key || '').toUpperCase(); if (k.length === 1 && PH[k]) tap(k); });
+  const out = h('div', { class: 'groups', hidden: true },
+    h('span', { class: 'grp ok' }, h('small', { text: "Radar navigator's copy" }), G.eam.auth),
+    h('span', { class: 'grp ok' }, h('small', { text: 'Sealed authenticator' }), G.eam.auth));
+  el.append(ready, word, h('div', { class: 'cells' }, cells),
+    h('div', { class: 'kp' }, keys.map(k => h('button', { type: 'button', text: k, 'data-k': k, onclick: () => tap(k) }))), out);
+}
+function consent(el, api) {
+  const l = [lamp('Pilot consent', 'go'), lamp('Second crew member', 'go'), lamp('Weapons unlocked', 'red')];
+  const cover = h('button', { class: 'cover', type: 'button', text: 'Lift guard' });
+  const sw = h('button', { class: 'btn red', type: 'button', text: 'Consent', disabled: true });
+  cover.addEventListener('click', () => { cover.classList.add('up'); cover.disabled = true; sw.disabled = false; sw.focus(); });
+  sw.addEventListener('click', () => {
+    sw.disabled = true; lit(l[0]);
+    api.later(() => lit(l[1]), 700); api.later(() => { lit(l[2]); SC.ev.consentAt = performance.now(); }, 1400); api.later(api.done, 1900);
+  });
+  el.append(h('div', { class: 'guard' }, cover, sw), h('div', { class: 'lamps' }, l));
+}
+
+/* ================= the chain ================= */
+const STATIONS = [
+  { lamp: 'President', go: 'the conference', name: 'The President', where: 'Wherever the President happens to be',
+    role: 'You are the President of the United States.',
+    brief: 'A military aide is always within reach, carrying a heavy black satchel. Warning sensors have just reported an attack. You have been pulled into a conference call.',
+    scale: 1, steps: [
+      { title: 'Join the emergency conference', how: 'Three people will speak. The clock runs while they do.', mount: conference,
+        note: 'When warning systems report an attack, the President joins an emergency conference with the Secretary of Defense, the Chairman of the Joint Chiefs and other military advisers. They give advice. The authority to order nuclear use belongs to the President alone.' },
+      { title: 'Open the satchel', how: 'Release both latches.', say: [['Military aide', 'The decision handbook is inside.']], mount: satchel,
+        note: 'The satchel is nicknamed the football. Public accounts describe a handbook of pre-planned strike options and secure communications gear inside it. It contains no launch button.' },
+      { title: 'Choose an option', how: 'The aide has opened the handbook at the option Strategic Command recommends.', mount: decide,
+        note: 'Options are drawn up in advance so that the choice can be made in minutes. No one else on the call has a vote, and no second signature is required.' },
+      { title: 'Prove you are the President', how: 'Pick the live code from your card. Its mark is gone; you were shown where it sits before the conference.', say: [['NMCC', 'I need to authenticate. Read me today’s code.']], mount: authPresident,
+        note: 'The card is nicknamed the biscuit. The challenge checks one thing: that the voice on the line is the President’s. It does not weigh the order itself.' },
+      { title: 'Give the order', how: 'Hold the button until it fills.', say: [['NMCC', 'Authentication confirmed. Awaiting your order.']], mount: giveOrder,
+        mark: () => { G.marks.decide = G.t; G.mode = 'order'; G.t = 0; },
+        note: 'From here on, every step is execution. Each crew down the chain checks that the message is genuine; none is asked whether it agrees. Officers must refuse a plainly unlawful order, but analysts writing for Congress expect such doubts to surface as discussion during the conference, not as refusal afterwards.' }
+    ] },
+  { lamp: 'Pentagon', go: 'the Pentagon', name: 'National Military Command Center', where: 'The Pentagon',
+    role: 'You are the emergency actions officer on watch.',
+    brief: 'This room turns the President’s words into a message the forces will obey. If it were destroyed, a command center at Offutt Air Force Base in Nebraska or an aircraft already in the air would do the same job.',
+    scale: 1, steps: [
+      { title: 'Format the emergency action message', how: 'Use the code sheet. Tap the correct group for each field, left to right. The desk also holds groups you must not send.', say: [['Senior officer', 'Order authenticated. Option 7, immediate execution. Format the message.']], mount: formatMsg,
+        note: 'The order travels as an emergency action message: a short, pre-formatted, encrypted string. It names the option, sets the timing, and carries what crews need to authenticate it and unlock their weapons. The layout used here is invented.' },
+      { title: 'Second officer checks your keying', how: 'One keyed group has two characters swapped. Tap it to re-key.', say: [['Second officer', 'Checking it against the sheet before it goes.']], mount: verifyMsg,
+        note: 'Two-person control runs through the whole system. Nobody handles codes or weapons alone; a second qualified person watches each step and can stop it.' },
+      { title: 'Transmit', how: 'Send it on every path at once.', say: [['Second officer', 'Message verified.']], mount: transmit,
+        mark: () => { G.marks.eam = G.t; },
+        note: 'The message leaves by satellite, by very-low-frequency radio that reaches submerged submarines, by high-frequency radio and by buried cable, so losing one path does not stop it. Bruce Blair, a former launch officer who studied the system for decades, estimated this room needs about a minute.' }
+    ] },
+  { lamp: 'Silo', go: 'the missile field', name: 'Launch control center', where: 'Underground, northern Great Plains',
+    role: 'You are the missile combat crew commander. Your deputy sits at the other console.',
+    brief: 'Two officers on a 24-hour shift, sealed behind a blast door weighing several tons, watch over ten Minuteman III missiles in silos scattered across the prairie. About 400 such missiles are on alert in Montana, North Dakota and Wyoming.',
+    scale: 1, steps: [
+      { title: 'Authenticate the message', how: 'Remove your padlock, open the sealed authenticator, and compare it with the authenticator group in the message.', say: [['Deputy', 'Message printing. I copy an execute order. Opening the safe.']], mount: safeAuth, add: [20, 'message decoded'],
+        note: 'Each officer keeps a personal lock on the safe, so neither can open it alone. Inside are the launch keys and a sealed authenticator. If its characters match the message, the order is treated as genuine.' },
+      { title: 'Enter the enable code', how: 'Set the six wheels to the unlock group, then insert the code. You can also type the digits.', say: [['Deputy', 'Authenticators match. Reading you the unlock group.']], mount: enable,
+        note: 'The missiles sit locked. The code that enables them arrives with the order, so a crew cannot arm them on its own initiative.' },
+      { title: 'Key turn', how: 'When the Turn lamp lights, hold F and J together (or press both pads with two fingers) and keep them held. Too early or too late and the deputy counts again.', say: [['Deputy', 'Enabled. Keys inserted. On my count.']], mount: keyTurn,
+        note: 'The Air Force describes a key turn as a key and three cooperative switches turned at the same moment by both officers. In the classic capsule the two key slots sat twelve feet apart, too far for one person to reach both.' },
+      { title: 'Wait for the second vote', how: 'Nothing to do. Your capsule has voted; another must agree.', mount: launchBoard, add: [15, 'terminal countdown'],
+        mark: () => { G.marks.icbm = G.t; },
+        note: 'One crew’s key turn is only a vote. A second crew in the squadron must vote too, or an airborne command post must concur, before a missile leaves its silo. After that it cannot be recalled or destroyed in flight. It reaches the far side of the world in about half an hour.' }
+    ] },
+  { lamp: 'Submarine', go: 'the submarine', name: 'Ballistic missile submarine', where: 'On patrol, position known only to the crew',
+    role: 'You are the commanding officer of an Ohio-class submarine.',
+    brief: 'The boat has been silent for weeks. It carries up to 20 Trident II missiles and listens for exactly one kind of message. The clock has been wound back to the moment the Pentagon transmitted, and it runs six times faster here.',
+    scale: 6, steps: [
+      { title: 'Unlock the firing keys', how: 'The first three digits of the unlock group are the combination. Stop the dial on each marked number in turn. It reverses after every hit.', say: [['Communications', 'Captain, emergency action message. Two officers have decoded it. It authenticates.'], ['Executive officer', 'I concur, Captain.']], mount: dialSafe, add: [180, 'crew to battle stations'],
+        note: 'Submarines receive orders on very-low-frequency radio, which penetrates seawater, and they do not reply. Two officers decode the message and match it against a sealed authenticator held under two-person control. Since 1997 the firing keys have stayed locked away until the message itself supplies the means to reach them.' },
+      { title: 'Hover at launch depth', how: 'You take the diving station. Hold Rise or Sink (or the arrow keys) to keep the boat inside the green band in the picture until readiness is full.', say: [['You', 'Man battle stations missile. Set condition 1SQ.'], ['Diving officer', 'Coming shallow. The sea is pushing us around.']], mount: hover, add: [240, 'missiles spun up, tubes pressurized'],
+        note: 'Condition 1SQ is the boat’s highest state of missile readiness. The submarine slows almost to a hover near the surface while the missiles are readied. The captain announces to the whole crew that release has been directed, which is itself a safeguard: a launch needs many hands in several compartments.' },
+      { title: 'Give permission to fire', how: 'Turn the captain’s key. Then, as the weapons officer, hold the trigger.', say: [['Weapons officer', 'Weapons system is in condition 1SQ. Request permission to fire.']], mount: fire, add: [60, 'salvo complete'],
+        mark: () => { G.marks.ssbn = G.t; },
+        note: 'The captain’s key permits firing. The weapons officer, in a separate compartment, squeezes a hand-held trigger. Gas pressure throws each missile clear of its tube and the motor lights above the surface. Blair’s estimate for the submarines was about fifteen minutes from the order.' }
+    ] },
+  { lamp: 'Bomber', go: 'the bomber base', name: 'Bomber alert force', where: 'An alert pad beside the runway',
+    role: 'You are the aircraft commander of a B-52H.',
+    brief: 'Bombers have not stood day-to-day nuclear alert since 1991. In this scenario the crisis had already put loaded aircraft and their crews beside the runway. The clock has been wound back again to the Pentagon’s transmission.',
+    scale: 10, steps: [
+      { title: 'Scramble: start all eight engines', how: 'Tap each engine. Each one takes a moment to spool up.', say: [['Copilot', 'Klaxon. Starting engines.']], mount: engines, add: [150, 'taxi to the runway'],
+        note: 'Bombers are the one leg that has to leave the ground to survive. Alert crews are expected to be rolling within minutes of the klaxon, before incoming missiles can reach the base.' },
+      { title: 'Minimum-interval takeoff', how: 'Release brakes when the interval bar is in the green. Too soon and you are in the wake of the aircraft ahead.', say: [['Tower', 'The stream is rolling. You are number three.']], mount: mito, scale: 4, add: [7800, 'flight to the control point'],
+        note: 'In a minimum-interval takeoff, aircraft follow each other down the runway seconds apart. Getting airborne commits nothing. The force flies toward a control point and waits there for orders.' },
+      { title: 'Copy the execute message', how: 'Six characters will be read out, one every second and a half. Tap or type each one as you hear it.', say: [['Radio', 'All stations, all stations. Stand by to copy.']], mount: copyMsg, scale: 1,
+        note: 'Orders reach aircraft by radio as strings of characters read aloud in the phonetic alphabet. Two crew members copy the message separately and check it against a sealed authenticator. Shortwave hobbyists regularly overhear the exercise versions.' },
+      { title: 'Unlock the weapons and continue', how: 'Lift the guard, then set the consent switch.', say: [['Radar navigator', 'My copy matches yours and the sealed authenticator. The message is valid.']], mount: consent, scale: 1,
+        mark: () => { G.marks.cp = G.t; },
+        note: 'This rule is called positive control. A bomber flies past its control point only on a valid, authenticated order; without one, it turns back. A B-52H can carry up to 20 nuclear cruise missiles, released far from their targets, still hours from now. Until then this is the only leg that can be recalled.' }
+    ] }
+];
+const cur = () => STATIONS[G.si].steps[G.st];
+
+/* ================= views ================= */
+function updateMast() {
+  const chain = $('#chain'); chain.replaceChildren();
+  const active = G.phase === 'play' || G.phase === 'intro' || G.phase === 'noorder';
+  STATIONS.forEach((s, k) => {
+    const done = G.phase === 'debrief' || (active && k < G.si);
+    const now = active && k === G.si;
+    chain.append(h('li', {}, h('span', { class: 'lamp' + (done ? ' on go' : now ? ' on' : ''), text: s.lamp, title: done ? 'Complete' : now ? 'Current station' : 'Not yet reached' })));
+  });
+  labelEl.textContent = G.mode === 'conf' ? 'Since the conference opened' : 'Since the order';
+}
+function go(phase) { clearStep(); G.phase = phase; save(); render(); }
+function render() {
+  updateMast();
+  const app = $('#app'); app.replaceChildren();
+  ({ title: viewTitle, intro: viewIntro, play: viewPlay, noorder: viewNoOrder, debrief: viewDebrief })[G.phase](app);
+}
+function checklist() {
+  const s = STATIONS[G.si];
+  return h('aside', { class: 'paper clip' },
+    h('span', { class: 'plate', text: 'Station ' + (G.si + 1) + ' of ' + STATIONS.length }),
+    h('h2', { text: s.name }), h('p', { class: 'where', text: s.where }),
+    h('ol', { class: 'steps' }, s.steps.map((st, k) => h('li', { class: G.phase === 'play' ? (k < G.st ? 'done' : k === G.st ? 'now' : '') : '', 'data-k': k }, h('span', { class: 'box' }), h('span', { text: st.title })))),
+    h('p', { class: 'tally', id: 'tally', text: 'Procedure errors: ' + G.errors }));
+}
+
+function viewTitle(app) {
+  app.append(h('section', { class: 'hero' },
+    h('div', {},
+      h('h1', {}, 'There is ', h('em', { text: 'no' }), ' button.'),
+      h('p', { class: 'lede', text: 'A US nuclear launch is a spoken order, a short coded message, and pairs of people checking each other’s work. You will carry one order down the whole chain, through all three legs of the triad.' }),
+      h('p', { class: 'fine', text: 'The procedure follows public sources, listed at the end. Every code, message layout and crew call-out is invented; the real ones are classified. A run takes about eight minutes, and the clock stops whenever you are reading.' }),
+      h('button', { class: 'btn red', type: 'button', id: 'start', text: 'Open the conference', onclick: () => { G.si = 0; G.st = 0; go('intro'); } })),
+    h('div', { class: 'hero-card' },
+      biscuit('show'),
+      h('p', {}, h('strong', { text: 'Your card, issued this morning. ' }), 'Twelve codes are printed on it and one is live. Remember where the marked code sits. When the Pentagon challenges you, the mark will be gone.')),
+    h('div', { class: 'hero-scene' }, sceneEl('triad')),
+    h('ol', { class: 'route' }, [
+      ['President', 'Decide, authenticate, give the order.'],
+      ['Pentagon', 'Format the message, verify it, transmit.'],
+      ['Land', 'Two officers, two keys, two votes.'],
+      ['Sea', 'Unlock the keys, hover, fire.'],
+      ['Air', 'Scramble, copy the order, unlock.']
+    ].map((r, k) => h('li', {}, h('b', {}, h('span', { class: 'n', text: k + 1 }), r[0]), r[1])))));
+}
+function viewIntro(app) {
+  const s = STATIONS[G.si];
+  if (G.si >= 2) G.t = G.marks.eam;
+  if (G.si === 0) { G.t = 0; G.mode = 'conf'; }
+  updateMast(); save();
+  const btn = h('button', { class: 'btn', type: 'button', id: 'begin', text: 'Begin: ' + s.steps[0].title.toLowerCase(), onclick: () => { G.st = 0; go('play'); } });
+  app.append(h('div', { class: 'deck' }, checklist(),
+    h('section', { class: 'panel' },
+      sceneEl(KIND[G.si]),
+      h('h1', { class: 'task', text: s.name }),
+      h('p', { class: 'voice', style: 'font-weight:600', text: s.role }),
+      h('p', { class: 'voice', text: s.brief }),
+      h('div', { class: 'after' }, btn))));
+  btn.focus({ preventScroll: true });
+  scrollTo(0, 0);
+}
+function viewPlay(app) {
+  const s = STATIONS[G.si], step = cur();
+  const inst = h('div', { class: 'inst' });
+  const after = h('div', { class: 'after', id: 'after' });
+  app.append(h('div', { class: 'deck' }, checklist(),
+    h('section', { class: 'panel' },
+      sceneEl(KIND[G.si]),
+      h('h1', { class: 'task', text: step.title }),
+      (step.say || []).map(l => h('p', { class: 'voice' }, h('span', { class: 'who', text: l[0] }), l[1])),
+      h('p', { class: 'howto', text: step.how }),
+      inst, h('p', { class: 'fault', id: 'fault', role: 'status' }), after)));
+  RT.scale = step.scale || s.scale; RT.running = true; RT.finished = false;
+  scaleEl.textContent = RT.scale !== 1 ? 'Time ×' + RT.scale : '';
+  const api = {
+    done: stepDone, later,
+    error: (sec, msg) => { fault(sec, msg); const t = $('#tally'); if (t) t.textContent = 'Procedure errors: ' + G.errors; },
+    frame: fn => { RT.frame = fn; },
+    keys: (kd, ku) => { RT.kd = kd; RT.ku = ku || null; }
+  };
+  step.mount(inst, api);
+}
+async function stepDone() {
+  if (RT.finished) return;
+  RT.finished = true; RT.running = false; RT.frame = null; RT.kd = RT.ku = null;
+  const s = STATIONS[G.si], step = cur();
+  if (step.add) await addTime(step.add[0], step.add[1]);
+  if (step.mark) step.mark();
+  scaleEl.textContent = ''; updateMast();
+  const li = $('.steps li[data-k="' + G.st + '"]'); if (li) li.className = 'done';
+  const last = G.st === s.steps.length - 1, end = last && G.si === STATIONS.length - 1;
+  const advance = () => { if (!last) { G.st++; go('play'); } else if (end) go('debrief'); else { G.si++; G.st = 0; go('intro'); } };
+  // a reload from here resumes at the next screen, so marks are never recorded twice
+  const keep = JSON.parse(JSON.stringify(G));
+  if (!last) keep.st++; else if (end) keep.phase = 'debrief'; else { keep.si++; keep.st = 0; keep.phase = 'intro'; }
+  RT.saved = keep;
+  const btn = h('button', { class: 'btn', type: 'button', id: 'next', text: !last ? 'Next: ' + s.steps[G.st + 1].title.toLowerCase() : end ? 'See the debrief' : 'Go to ' + STATIONS[G.si + 1].go, onclick: advance });
+  const after = $('#after');
+  after.append(h('div', { class: 'paper record' }, h('span', { class: 'plate', text: 'On the public record' }), h('p', { text: step.note })), btn);
+  btn.focus({ preventScroll: true });
+}
+function viewNoOrder(app) {
+  app.append(h('div', { class: 'deck' }, checklist(),
+    h('section', { class: 'panel' },
+      sceneEl(KIND[G.si]),
+      h('h1', { class: 'task', text: 'No order is given' }),
+      h('p', { class: 'voice', text: 'The conference ends. Nothing below you in the chain moves without an authenticated order: the missile crews, the submarine and the bombers have no authority to act on the warning by themselves.' }),
+      h('p', { class: 'voice', text: 'This is the only branch in the simulation. Every later station carries the order out.' }),
+      h('div', { class: 'after' }, h('div', { class: 'row' },
+        h('button', { class: 'btn', type: 'button', text: 'Return to the decision', onclick: () => go('play') }),
+        h('button', { class: 'btn quiet', type: 'button', text: 'Start over', onclick: restart }))))));
+}
+function viewDebrief(app) {
+  const m = G.marks, e = m.eam;
+  const rows = [
+    ['Conference opened to order given', plain(m.decide), 'Minutes at most. Under an incoming attack the whole sequence, from warning to launch, has to fit inside a flight time of roughly half an hour.'],
+    ['Order to message transmitted', plain(e), 'About a minute.'],
+    ['Message to land-based missiles away', plain(m.icbm - e), 'About two minutes.'],
+    ['Message to submarine missiles away', plain(m.ssbn - e), 'About fifteen minutes.'],
+    ['Message to bombers airborne', plain(m.air - e), 'Minutes, if crews are already on alert.'],
+    ['Bombers past the control point', plain(m.cp) + ' after the order', 'Hours. Weapons are released later still.']
+  ];
+  const lo = Math.log(30), hi = Math.log(6 * 3600), pos = t => Math.max(0, Math.min(100, (Math.log(Math.max(30, t)) - lo) / (hi - lo) * 100));
+  const dot = (t, label, hollow) => { const p = pos(t); return [h('span', { class: 'dot' + (hollow ? ' hollow' : ''), style: 'left:' + p + '%' }), h('span', { class: 'dot-l', style: 'left:' + Math.max(9, Math.min(91, p)) + '%', text: label })]; };
+  app.append(h('section', { class: 'debrief' },
+    h('div', {},
+      h('h1', { text: 'The order has been carried out' }),
+      h('p', { class: 'lede', style: 'margin-top:12px', text: 'The land-based and submarine missiles are in flight and cannot be recalled. The bombers are hours from their launch points. You made ' + (G.errors === 1 ? '1 procedure error' : G.errors + ' procedure errors') + ' along the way.' })),
+    h('div', {}, sceneEl('triad')),
+    h('div', { class: 'paper' },
+      h('p', { class: 'h3', text: 'When each leg launched, measured from the order' }),
+      h('div', { class: 'lanes' },
+        h('div', { class: 'lane' }, h('span', { class: 'lane-name', text: 'Land' }), h('div', { class: 'track' }, dot(m.icbm, fmt(m.icbm)))),
+        h('div', { class: 'lane' }, h('span', { class: 'lane-name', text: 'Sea' }), h('div', { class: 'track' }, dot(m.ssbn, fmt(m.ssbn)))),
+        h('div', { class: 'lane' }, h('span', { class: 'lane-name', text: 'Air' }), h('div', { class: 'track' }, dot(m.air, 'airborne', true), dot(m.cp, fmt(m.cp))))),
+      h('div', { class: 'axis' }, [[60, '1 min'], [600, '10 min'], [3600, '1 h'], [10800, '3 h']].map(a => h('span', { style: 'left:' + pos(a[0]) + '%', text: a[1] }))),
+      h('p', { class: 'fine', style: 'margin:14px 0 0', text: 'The time axis is logarithmic: each labeled tick is several times the one before it.' })),
+    h('div', { class: 'paper scroll' },
+      h('table', { class: 'times' },
+        h('thead', {}, h('tr', {}, h('th', { text: 'Interval' }), h('th', { text: 'Your run' }), h('th', { text: 'Public estimates' }))),
+        h('tbody', {}, rows.map(r => h('tr', {}, h('td', { text: r[0] }), h('td', { class: 't', text: r[1] }), h('td', { text: r[2] })))))),
+    h('div', {},
+      h('p', { class: 'h3', text: 'What the chain is built to do' }),
+      h('ul', { class: 'facts' },
+        h('li', { text: 'One person decides. Advisers are consulted, but the law gives none of them a veto and requires no second approval.' }),
+        h('li', { text: 'Below the President, every safeguard asks the same question: is this order genuine? Sealed authenticators, two-person control and paired votes exist to stop a forged or accidental launch.' }),
+        h('li', { text: 'The codes that unlock the weapons travel with the order. Crews cannot arm or fire on their own initiative.' }),
+        h('li', { text: 'Speed is a design requirement. Silo-based missiles are at fixed, known locations, so the system is built to launch them before an attack can land.' }),
+        h('li', { text: 'Only the bombers can be called back.' }))),
+    h('div', {},
+      h('p', { class: 'h3', text: 'Sources' }),
+      h('ul', { class: 'src' }, [
+        ['Congressional Research Service, Authority to Launch Nuclear Forces', 'https://www.everycrsreport.com/files/2025-12-11_IF10521_a4f87d3430fcf17517c87abe9be90a2749ba50c6.html'],
+        ['Congressional Research Service, Defense Primer: Nuclear Command, Control, and Communications', 'https://www.congress.gov/crs_external_products/IF/PDF/IF11697/IF11697.7.pdf'],
+        ['US Air Force, The myth of the big red button', 'https://www.warren.af.mil/News/Features/Display/Article/636257/the-myth-of-the-big-red-button-how-the-icbm-force-maintains-positive-control-nu/'],
+        ['National Museum of the US Air Force, Launching Missiles', 'https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/197675/launching-missiles/'],
+        ['National Park Service, Countdown to Doomsday', 'https://www.nps.gov/articles/ewo-countdown.htm'],
+        ['Los Alamos National Laboratory, Salt life', 'https://www.lanl.gov/media/publications/national-security-science/1018-salt-life'],
+        ['Naval Submarine League, on emergency action messages aboard submarines', 'https://archive.navalsubleague.org/?p=3384'],
+        ['PBS NewsHour, This is the trigger that could launch a nuclear war', 'https://www.pbs.org/newshour/nation/trigger-launch-nuclear-war'],
+        ['The War Zone, on emergency action messages to bombers', 'https://www.twz.com/21814/we-heard-what-it-sounds-like-just-before-a-b-52-begins-the-end-of-the-world-last-night']
+      ].map(s => h('li', {}, h('a', { href: s[1], text: s[0] }))))),
+    h('div', {}, h('button', { class: 'btn', type: 'button', text: 'Run it again with new codes', onclick: restart }))));
+  scrollTo(0, 0);
+}
+function restart() { clearStep(); newGame(); save(); render(); scrollTo(0, 0); }
+
+/* ================= boot ================= */
+function boot(data) {
+  if (data && data.G && data.G.card && data.G.eam) { G = data.G; if (G.phase === 'noorder') G.phase = 'play'; }
+  else newGame();
+  save(); render();
+  requestAnimationFrame(t => { lastT = t; loop(t); });
+}
+try { window.claude?.hot?.snapshot?.(() => ({ G: RT.saved })); } catch (_) {}
+if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>
