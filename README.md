@@ -18,8 +18,8 @@ The procedure follows public sources (Congressional Research Service, US Air For
 
 ## Run it
 
-The game is a single self-contained file. Open `index.html` in a browser. It needs no build step and no server. Fonts load from Google Fonts and fall back to system fonts offline.
+The game is a single self-contained file. Open `index.html` in a browser. It needs no build step and no server. Fonts load from Google Fonts and fall back to system fonts offline. Progress is saved automatically in `localStorage`, and synthesized audio can be toggled from the top bar.
 
 ## Controls
 
-Mouse or touch throughout. Keyboard shortcuts: digits for the enable code, `F` + `J` for the key turn, arrow keys for depth, letters and digits to copy the radio message.
+Mouse or touch throughout. Keyboard shortcuts: digits, arrow keys and `Enter` for the enable code; `F` + `J` for the key turn; `Space` for the submarine safe dial; arrow keys or `W`/`S` for depth; letters, digits and `Backspace` to copy the radio message.

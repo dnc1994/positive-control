@@ -54,6 +54,11 @@ a{color:inherit}
 .clock-ff{font:500 .75rem/1.2 var(--font-mono);color:var(--amber);min-width:0}
 .scale{font:600 .75rem/1 var(--font-display);letter-spacing:.1em;background:var(--amber);color:#2b1a00;border-radius:2px;padding:3px 5px}
 .scale:empty{display:none}
+.mast-ctl{display:flex;align-items:center;gap:6px}
+.mast-btn{background:#252b28;color:#d6ddd8;border:1px solid #48524d;border-radius:3px;padding:5px 9px;font:600 .74rem/1 var(--font-display);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.mast-btn:hover{background:#343c38;color:#fff}
+.mast-btn.warn{background:var(--safe);border-color:#ff7b70;color:#fff}
+.mast-btn[hidden]{display:none}
 
 /* ---------- lamps ---------- */
 .lamp{display:inline-block;font:600 .8rem/1.1 var(--font-display);letter-spacing:.09em;text-transform:uppercase;text-align:center;padding:.5em .65em;min-width:4.6em;border:2px solid #050606;border-radius:3px;background:#3b413e;color:#939b95;box-shadow:inset 0 0 0 1px #ffffff14}
@@ -78,6 +83,7 @@ a{color:inherit}
 }
 .paper{background:var(--paper);border:1px solid var(--paper-edge);box-shadow:0 2px 5px #0002;padding:14px 16px}
 .plate{display:inline-block;background:var(--plate);color:#fff;font:600 .8rem/1 var(--font-display);letter-spacing:.14em;text-transform:uppercase;padding:5px 8px;border-radius:2px}
+.mob-step{display:none}
 
 /* ---------- checklist ---------- */
 .clip{position:sticky;top:14px}
@@ -162,7 +168,8 @@ button.code:hover{background:#fff;border-color:var(--ink)}
 .wheel{display:grid;gap:4px;justify-items:center}
 .wheel button{width:38px;height:30px;background:#3b413e;color:#fff;border:1px solid #000;border-radius:3px;cursor:pointer;font-size:.8rem;line-height:1}
 .wheel button:hover{background:#525a56}
-.wheel output{display:block;width:38px;font:600 1.5rem/42px var(--font-mono);text-align:center;background:#f4f1e4;color:#111;border-radius:2px;border:1px solid #000}
+.wheel output{display:block;width:38px;font:600 1.5rem/42px var(--font-mono);text-align:center;background:#f4f1e4;color:#111;border-radius:2px;border:1px solid #000;cursor:pointer}
+.wheel.cur output{background:#fff8db;border-color:var(--amber);box-shadow:0 0 0 2px var(--amber)}
 
 /* safe */
 .safe{background:var(--safe);border:3px solid #5f120d;border-radius:5px;padding:14px;display:grid;gap:12px;box-shadow:inset 0 0 0 3px #c93a31;width:min(100%,430px)}
@@ -204,6 +211,8 @@ button.code:hover{background:#fff;border-color:var(--ink)}
 .word{font:700 2.4rem/1 var(--font-display);letter-spacing:.06em;text-transform:uppercase;min-height:1em}
 .cells{display:flex;gap:6px}
 .cell{width:38px;height:44px;background:#fffdf4;border:1px solid #b8b199;font:600 1.3rem/44px var(--font-mono);text-align:center}
+.cell.now{border-color:var(--amber);box-shadow:0 0 0 2px #ffb22466;background:#fffbe8}
+.cell.ok{border-color:#2e8b42;background:#e9f7e6}
 .cell.bad{background:#fbe1dd;border-color:var(--safe)}
 .kp{display:grid;grid-template-columns:repeat(6,44px);gap:6px}
 .kp button{height:44px;background:var(--plate);color:#fff;border:0;border-bottom:3px solid #000;border-radius:3px;font:600 1.1rem/1 var(--font-mono);cursor:pointer}
@@ -213,12 +222,14 @@ button.code:hover{background:#fff;border-color:var(--ink)}
 .guard .cover.up{transform:perspective(200px) rotateX(62deg);opacity:.55;cursor:default}
 
 /* hero */
-.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:26px 36px;align-items:start;padding-top:14px}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:22px 36px;align-items:start;padding-top:14px}
+.hero-copy{grid-column:1;grid-row:1}
+.hero-cta{grid-column:1;grid-row:2}
+.hero-card{grid-column:2;grid-row:1/span 2;display:grid;gap:12px;justify-items:start}
 .hero h1{font-size:clamp(3.2rem,9vw,5.6rem);line-height:.92;text-transform:uppercase;letter-spacing:-.005em;margin-bottom:18px}
 .hero h1 em{font-style:normal;color:var(--safe)}
 .lede{font-size:1.14rem;max-width:34em;margin-bottom:12px}
-.fine{font-size:.92rem;color:var(--ink-soft);max-width:38em;margin-bottom:22px}
-.hero-card{display:grid;gap:12px;justify-items:start}
+.fine{font-size:.92rem;color:var(--ink-soft);max-width:38em;margin-bottom:0}
 .hero-card p{font-size:.95rem;max-width:30em}
 .route{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;grid-column:1/-1}
 .route li{background:var(--steel-hi);border:1px solid var(--steel-lo);border-radius:3px;padding:10px 12px;font-size:.88rem;line-height:1.4}
@@ -248,17 +259,19 @@ button.code:hover{background:#fff;border-color:var(--ink)}
 .h3{font:600 1.15rem/1.1 var(--font-display);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}
 
 @media (max-width:760px){
-  .mast{padding:8px 12px;gap:8px 12px}
+  .mast{padding:8px 12px;gap:8px 10px}
   .brand-name{font-size:1.15rem}
   .chain{display:grid;grid-template-columns:repeat(5,auto);gap:4px;width:100%;order:3}
   .chain .lamp{display:block;font-size:.62rem;letter-spacing:.04em;min-width:0;padding:.45em .2em}
   .clock-digits{font-size:1.15rem;padding:6px 8px}
   .clock-label{font-size:.68rem}
+  .mast-btn{padding:4px 7px;font-size:.68rem}
   .wrap{padding:14px 16px 40px}
   .deck{grid-template-columns:minmax(0,1fr);gap:12px}
   .clip{position:static;padding:10px 14px}
   .clip h2{font-size:1.2rem;margin-top:6px}
   .clip .where,.tally{display:none}
+  .mob-step{display:inline}
   .steps li:not(.now){display:none}
   .steps{border-top:0}.steps li{border-bottom:0;padding:4px 0 0}
   .panel{padding:16px 16px 22px}
@@ -266,7 +279,8 @@ button.code:hover{background:#fff;border-color:var(--ink)}
   .panel .scene{position:sticky;top:0;z-index:3}
   .hero-scene .scene,.debrief .scene{height:150px}
   .task{font-size:1.45rem}
-  .hero{grid-template-columns:minmax(0,1fr);gap:22px}
+  .hero{grid-template-columns:minmax(0,1fr);gap:18px}
+  .hero-copy,.hero-card,.hero-cta{grid-column:1;grid-row:auto}
   .route{grid-template-columns:minmax(0,1fr)}
   .kp{grid-template-columns:repeat(6,minmax(0,44px))}
   .wheel button,.wheel output{width:34px}
@@ -285,6 +299,10 @@ button.code:hover{background:#fff;border-color:var(--ink)}
     <span class="scale" id="scale"></span>
     <span class="clock-label" id="clockLabel">Since the conference opened</span>
     <span class="clock-digits" id="clock">T+00:00</span>
+    <div class="mast-ctl">
+      <button class="mast-btn" id="muteBtn" type="button" aria-pressed="false">Sound</button>
+      <button class="mast-btn" id="restartBtn" type="button" hidden>Restart</button>
+    </div>
   </div>
 </header>
 <main class="wrap" id="app"></main>
@@ -332,6 +350,7 @@ function lamp(label, color, on) { return h('span', { class: 'lamp ' + (color || 
 const lit = (el, on = true) => el.classList.toggle('on', on);
 
 /* ================= state ================= */
+const STORE_KEY = 'positive-control-v1', MUTE_KEY = 'positive-control-muted';
 let G;                       // saved game state (plain JSON)
 const RT = { running: false, scale: 1, frame: null, kd: null, ku: null, timers: [], ff: null, finished: false, saved: null };
 
@@ -344,7 +363,71 @@ function newGame() {
     eam: { pre: six[0], preX: six[1], preT: six[2], auth: six[3], opt: three[0], opt6: three[1], opt8: three[2], tim: four[0], timD: four[1], unl: rc(6, '0123456789') }
   };
 }
-function save() { RT.saved = JSON.parse(JSON.stringify(G)); }
+function save(snap) {
+  RT.saved = JSON.parse(JSON.stringify(snap || G));
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(RT.saved)); } catch (_) {}
+}
+function loadSaved() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    if (d && Array.isArray(d.card) && d.card.length === 12 && d.eam && typeof d.si === 'number' && typeof d.st === 'number' && d.phase) return d;
+  } catch (_) {}
+  return null;
+}
+
+/* ================= sound (Web Audio, zero assets) ================= */
+const SFX = (() => {
+  let ctx = null, muted = false;
+  try { muted = localStorage.getItem(MUTE_KEY) === '1'; } catch (_) {}
+  const ac = () => {
+    if (muted) return null;
+    if (!ctx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      ctx = new Ctx();
+    }
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    return ctx;
+  };
+  const tone = (freq, dur, type = 'sine', gain = 0.08, delay = 0, freqEnd = null) => {
+    const c = ac(); if (!c) return;
+    const t0 = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t0);
+    if (freqEnd) o.frequency.exponentialRampToValueAtTime(freqEnd, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(gain, t0 + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(t0); o.stop(t0 + dur + 0.02);
+  };
+  const noise = (dur, freq, gain = 0.06, delay = 0) => {
+    const c = ac(); if (!c) return;
+    const t0 = c.currentTime + delay, len = Math.max(1, Math.floor(c.sampleRate * dur));
+    const buf = c.createBuffer(1, len, c.sampleRate), data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    const src = c.createBufferSource(); src.buffer = buf;
+    const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 1.4;
+    const g = c.createGain();
+    g.gain.setValueAtTime(gain, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(f); f.connect(g); g.connect(c.destination);
+    src.start(t0); src.stop(t0 + dur + 0.02);
+  };
+  return {
+    get muted() { return muted; },
+    toggle() { muted = !muted; try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch (_) {} return muted; },
+    click() { noise(0.028, 1800, 0.06); tone(320, 0.03, 'triangle', 0.04, 0, 140); },
+    wheel() { noise(0.022, 2400, 0.05); tone(540, 0.022, 'triangle', 0.035); },
+    padlock() { noise(0.035, 1400, 0.08); tone(260, 0.04, 'triangle', 0.06, 0, 110); tone(780, 0.04, 'sine', 0.04, 0.035); },
+    beep(freq = 660, dur = 0.09) { tone(freq, dur, 'sine', 0.07); },
+    radio() { tone(1040, 0.045, 'sine', 0.045); noise(0.05, 1600, 0.02); },
+    ok() { tone(523, 0.08, 'sine', 0.06, 0); tone(659, 0.12, 'sine', 0.06, 0.075); },
+    error() { tone(165, 0.18, 'sawtooth', 0.05, 0); tone(155, 0.18, 'square', 0.035, 0.02); },
+    klaxon() { for (let i = 0; i < 2; i++) { tone(420, 0.24, 'sawtooth', 0.05, i * 0.32, 360); tone(432, 0.24, 'square', 0.03, i * 0.32, 370); } },
+    launch() { noise(0.9, 180, 0.11); tone(95, 0.7, 'sawtooth', 0.045, 0, 48); }
+  };
+})();
 
 /* ================= clock and loop ================= */
 const clockEl = $('#clock'), ffEl = $('#ff'), scaleEl = $('#scale'), labelEl = $('#clockLabel');
@@ -371,13 +454,14 @@ function later(fn, ms) { const id = setTimeout(fn, ms); RT.timers.push(id); retu
 function clearStep() {
   RT.timers.forEach(clearTimeout); RT.timers = [];
   RT.frame = RT.kd = RT.ku = null; RT.running = false; RT.finished = false;
+  RT.ff = null; ffEl.textContent = '';
   scaleEl.textContent = '';
 }
 addEventListener('keydown', e => { if (RT.kd) RT.kd(e); });
 addEventListener('keyup', e => { if (RT.ku) RT.ku(e); });
 
 function fault(sec, msg) {
-  G.errors++; G.t += sec;
+  G.errors++; G.t += sec; SFX.error();
   const f = $('#fault');
   if (f) { f.textContent = 'Procedure error, +' + sec + ' s. ' + msg; f.classList.remove('show'); void f.offsetWidth; f.classList.add('show'); }
   clockEl.classList.add('hit'); setTimeout(() => clockEl.classList.remove('hit'), 700);
@@ -803,6 +887,7 @@ function conference(el, api) {
   let i = 0;
   const btn = h('button', { class: 'btn', type: 'button', text: 'Hear the watch officer' });
   btn.addEventListener('click', () => {
+    SFX.click();
     lit(on[i]); log.append(h('p', { class: 'voice' }, h('span', { class: 'who', text: lines[i][0] }), lines[i][1])); i++; SC.ev.spoke = i;
     if (i === 1) btn.textContent = 'Hear Strategic Command';
     else if (i === 2) btn.textContent = 'Hear the Secretary of Defense';
@@ -812,7 +897,7 @@ function conference(el, api) {
 }
 function satchel(el, api) {
   let n = 0;
-  const mk = () => h('button', { class: 'latch', type: 'button', text: 'Latch', onclick: ev => { const b = ev.currentTarget; if (b.classList.contains('open')) return; b.classList.add('open'); b.textContent = 'Open'; if (++n === 2) api.later(api.done, 250); } });
+  const mk = () => h('button', { class: 'latch', type: 'button', text: 'Latch', onclick: ev => { const b = ev.currentTarget; if (b.classList.contains('open')) return; SFX.padlock(); b.classList.add('open'); b.textContent = 'Open'; if (++n === 2) api.later(api.done, 250); } });
   el.append(h('div', { class: 'satchel' }, h('div', { class: 'satchel-handle' }),
     h('div', { class: 'satchel-body' }, mk(), h('span', { class: 'satchel-tag', text: 'Presidential emergency satchel' }), mk())));
 }
@@ -825,13 +910,13 @@ function decide(el, api) {
         h('dt', { text: 'Sea' }), h('dd', { text: 'Trident II missiles on submarines at sea. Away in about a quarter of an hour. Cannot be recalled.' }),
         h('dt', { text: 'Air' }), h('dd', { text: 'Bombers with cruise missiles and bombs. Hours from launch points. Can be recalled.' }))),
     h('div', { class: 'row' },
-      h('button', { class: 'btn red', type: 'button', text: 'Order Option 7', onclick: () => api.done() }),
-      h('button', { class: 'btn quiet', type: 'button', text: 'Give no order', onclick: () => { RT.running = false; go('noorder'); } })));
+      h('button', { class: 'btn red', type: 'button', text: 'Order Option 7', onclick: () => { SFX.click(); api.done(); } }),
+      h('button', { class: 'btn quiet', type: 'button', text: 'Give no order', onclick: () => { SFX.click(); RT.running = false; go('noorder'); } })));
 }
 function authPresident(el, api) {
   let misses = 0;
   el.append(biscuit('pick', (i, b) => {
-    if (i === G.live) { b.classList.add('live'); el.querySelectorAll('button.code').forEach(x => x.disabled = true); api.done(); }
+    if (i === G.live) { SFX.click(); b.classList.add('live'); el.querySelectorAll('button.code').forEach(x => x.disabled = true); api.done(); }
     else {
       b.classList.add('miss'); b.disabled = true; misses++;
       api.error(15, misses >= 2 ? 'Not that one. Your aide reminds you: row ' + (Math.floor(G.live / 3) + 1) + ' of the card.' : 'The watch officer does not accept that code.');
@@ -839,7 +924,7 @@ function authPresident(el, api) {
   }));
 }
 function giveOrder(el, api) {
-  el.append(holdButton('Hold to say: I authorize Option 7', 1800, () => { SC.ev.orderAt = performance.now(); api.done(); }, 'red'));
+  el.append(holdButton('Hold to say: I authorize Option 7', 1800, () => { SFX.beep(520, 0.14); SC.ev.orderAt = performance.now(); api.done(); }, 'red'));
 }
 
 function formatMsg(el, api) {
@@ -849,7 +934,7 @@ function formatMsg(el, api) {
   const mark = () => slots.forEach((s, k) => { s.classList.toggle('hot', k === i); s.classList.toggle('ok', k < i); });
   const chips = shuffle([e.pre, e.preX, e.preT, e.opt, e.opt6, e.opt8, e.tim, e.timD, e.auth, e.unl]).map(v => h('button', { class: 'grp', type: 'button', text: v, onclick: ev => {
     if (i >= 5) return;
-    if (v === want[i]) { slots[i].lastChild.textContent = v; ev.currentTarget.disabled = true; i++; SC.ev.fields = i; mark(); if (i === 5) api.done(); }
+    if (v === want[i]) { SFX.wheel(); slots[i].lastChild.textContent = v; ev.currentTarget.disabled = true; i++; SC.ev.fields = i; mark(); if (i === 5) api.done(); }
     else api.error(8, 'That group does not belong in the ' + names[i].toLowerCase() + ' field.');
   } }));
   mark();
@@ -866,7 +951,12 @@ function formatMsg(el, api) {
 }
 function verifyMsg(el, api) {
   const e = G.eam, src = [e.pre, e.opt, e.tim, e.auth, e.unl], bad = rnd(5);
-  const garble = s => { for (let j = 0; j < s.length - 1; j++) if (s[j] !== s[j + 1]) return s.slice(0, j) + s[j + 1] + s[j] + s.slice(j + 2); return s.slice(0, -1) + (s.slice(-1) === '1' ? '2' : '1'); };
+  const garble = s => {
+    const idx = [];
+    for (let j = 0; j < s.length - 1; j++) if (s[j] !== s[j + 1]) idx.push(j);
+    if (idx.length) { const j = idx[rnd(idx.length)]; return s.slice(0, j) + s[j + 1] + s[j] + s.slice(j + 2); }
+    return s.slice(0, -1) + (s.slice(-1) === '1' ? '2' : '1');
+  };
   const keyed = src.map((s, k) => k === bad ? garble(s) : s);
   let over = false;
   el.append(
@@ -874,7 +964,7 @@ function verifyMsg(el, api) {
     h('div', {}, h('p', { class: 'howto', style: 'margin:0 0 8px', text: 'As keyed into the terminal:' }),
       h('div', { class: 'groups' }, keyed.map((s, k) => h('button', { class: 'grp', type: 'button', text: s, onclick: ev => {
         if (over) return;
-        if (k === bad) { over = true; ev.currentTarget.textContent = src[k]; ev.currentTarget.classList.add('ok'); api.done(); }
+        if (k === bad) { SFX.wheel(); over = true; ev.currentTarget.textContent = src[k]; ev.currentTarget.classList.add('ok'); api.done(); }
         else api.error(8, 'That group matches the sheet. Look again.');
       } })))));
 }
@@ -883,9 +973,10 @@ function transmit(el, api) {
   const rx = [lamp('45 launch control centers', 'white'), lamp('Submarines on patrol', 'white'), lamp('Bomber force', 'white')];
   const btn = h('button', { class: 'btn red', type: 'button', text: 'Transmit' });
   btn.addEventListener('click', () => {
+    SFX.click();
     btn.disabled = true; SC.ev.txAt = performance.now();
-    ch.forEach((l, k) => api.later(() => lit(l), 250 + k * 280));
-    rx.forEach((l, k) => api.later(() => lit(l), 1500 + k * 380));
+    ch.forEach((l, k) => api.later(() => { SFX.beep(580 + k * 70, 0.06); lit(l); }, 250 + k * 280));
+    rx.forEach((l, k) => api.later(() => { SFX.beep(780, 0.05); lit(l); }, 1500 + k * 380));
     api.later(api.done, 2900);
   });
   el.append(eamPaper(), btn, h('div', { class: 'lamps' }, ch), h('div', { class: 'lamps' }, rx));
@@ -897,11 +988,12 @@ function safeAuth(el, api) {
   const theirs = h('button', { class: 'lock', type: 'button', text: "Deputy's padlock", disabled: true });
   mine.addEventListener('click', () => {
     if (mine.classList.contains('open')) return;
-    mine.classList.add('open'); mine.disabled = true;
+    SFX.padlock(); mine.classList.add('open'); mine.disabled = true;
     api.later(() => {
-      theirs.classList.add('open');
+      SFX.padlock(); theirs.classList.add('open');
       const snap = h('button', { class: 'btn quiet', type: 'button', style: 'background:#f2eedf', text: 'Snap open the sealed authenticator' });
       snap.addEventListener('click', () => {
+        SFX.click();
         snap.replaceWith(h('span', { class: 'grp hot' }, h('small', { text: 'Sealed authenticator' }), G.eam.auth));
         verdict.hidden = false;
       });
@@ -910,7 +1002,7 @@ function safeAuth(el, api) {
   });
   let over = false;
   const verdict = h('div', { class: 'row', hidden: true },
-    h('button', { class: 'btn', type: 'button', text: 'Message valid', onclick: () => { if (!over) { over = true; api.done(); } } }),
+    h('button', { class: 'btn', type: 'button', text: 'Message valid', onclick: () => { if (!over) { SFX.click(); over = true; api.done(); } } }),
     h('button', { class: 'btn quiet', type: 'button', text: 'Not valid', onclick: () => { if (!over) api.error(10, 'Your deputy reads them as identical. Compare again.'); } }));
   el.append(eamPaper('auth'),
     h('div', { class: 'safe' }, h('span', { class: 'safe-title', text: 'Emergency war order safe' }), h('div', { class: 'row' }, mine, theirs), body),
@@ -918,9 +1010,13 @@ function safeAuth(el, api) {
 }
 function enable(el, api) {
   const want = G.eam.unl, val = [0, 0, 0, 0, 0, 0];
-  const outs = val.map(() => h('output', { text: '0' }));
-  const set = (k, v) => { val[k] = (v + 10) % 10; outs[k].textContent = val[k]; };
+  const outs = val.map((_, k) => h('output', { text: '0', onclick: () => select(k) }));
   let cur = 0, over = false;
+  const wheels = val.map((_, k) => h('div', { class: 'wheel' + (k === 0 ? ' cur' : '') },
+    h('button', { type: 'button', 'aria-label': 'Wheel ' + (k + 1) + ' up', text: '▲', onclick: () => { select(k); set(k, val[k] + 1); } }), outs[k],
+    h('button', { type: 'button', 'aria-label': 'Wheel ' + (k + 1) + ' down', text: '▼', onclick: () => { select(k); set(k, val[k] - 1); } })));
+  const select = k => { cur = (k + 6) % 6; wheels.forEach((w, idx) => w.classList.toggle('cur', idx === cur)); };
+  const set = (k, v) => { val[k] = (v + 10) % 10; outs[k].textContent = val[k]; SFX.wheel(); };
   const en = lamp('Enabled', 'go');
   const check = () => {
     if (over) return;
@@ -928,13 +1024,16 @@ function enable(el, api) {
     else api.error(10, 'The console rejects ' + val.join('') + '. Check it against the unlock group.');
   };
   el.append(eamPaper('unl'),
-    h('div', { class: 'wheels' }, val.map((_, k) => h('div', { class: 'wheel' },
-      h('button', { type: 'button', 'aria-label': 'Wheel ' + (k + 1) + ' up', text: '▲', onclick: () => set(k, val[k] + 1) }), outs[k],
-      h('button', { type: 'button', 'aria-label': 'Wheel ' + (k + 1) + ' down', text: '▼', onclick: () => set(k, val[k] - 1) })))),
+    h('div', { class: 'wheels' }, wheels),
     h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', text: 'Insert code', onclick: check }), en));
   api.keys(e => {
-    if (/^[0-9]$/.test(e.key)) { set(cur, +e.key); cur = (cur + 1) % 6; }
-    else if (e.key === 'Backspace') { cur = (cur + 5) % 6; set(cur, 0); }
+    if (/^[0-9]$/.test(e.key)) { set(cur, +e.key); select(cur + 1); }
+    else if (e.key === 'Backspace') { e.preventDefault(); select(cur - 1); set(cur, 0); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); select(cur - 1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); select(cur + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); set(cur, val[cur] + 1); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); set(cur, val[cur] - 1); }
+    else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') { e.preventDefault(); check(); }
   });
 }
 function keyTurn(el, api) {
@@ -946,7 +1045,7 @@ function keyTurn(el, api) {
   const down = { L: false, R: false }, at = { L: 0, R: 0 };
   let phase = 'idle', markAt = 0, holdAt = 0, one = false;
   const paint = () => { for (const s of ['L', 'R']) pads[s].classList.toggle('down', down[s]); };
-  const press = s => { if (down[s]) return; down[s] = true; at[s] = performance.now(); if (one && s === 'L') { down.R = true; at.R = at.L; } paint(); };
+  const press = s => { if (down[s]) return; SFX.click(); down[s] = true; at[s] = performance.now(); if (one && s === 'L') { down.R = true; at.R = at.L; } paint(); };
   const release = s => {
     if (!down[s]) return; down[s] = false; if (one && s === 'L') down.R = false; paint();
     if (phase === 'hold') fail('The keys were released before the vote registered.');
@@ -955,6 +1054,9 @@ function keyTurn(el, api) {
     const p = pads[s];
     p.addEventListener('pointerdown', e => { e.preventDefault(); try { p.setPointerCapture(e.pointerId); } catch (_) {} press(s); });
     p.addEventListener('pointerup', () => release(s)); p.addEventListener('pointercancel', () => release(s));
+    p.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); press(s); } });
+    p.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') release(s); });
+    p.addEventListener('blur', () => release(s));
     p.addEventListener('contextmenu', e => e.preventDefault());
   }
   const sideOf = e => { const k = (e.key || '').toLowerCase(); return k === 'f' ? 'L' : k === 'j' ? 'R' : null; };
@@ -964,7 +1066,7 @@ function keyTurn(el, api) {
     if (phase === 'done') return;
     phase = 'count'; count.forEach(c => lit(c, false)); lit(dep, false); bar.style.width = '0';
     count.forEach((c, k) => api.later(() => {
-      lit(c);
+      lit(c); SFX.beep(k === 3 ? 990 : 660, k === 3 ? 0.16 : 0.08);
       if (k === 3) { markAt = performance.now(); phase = 'window'; lit(dep); api.later(judge, 750); }
     }, 500 + k * 700));
   }
@@ -979,9 +1081,9 @@ function keyTurn(el, api) {
     const p = Math.min(1, (now - holdAt) / 2000); bar.style.width = (p * 100) + '%'; SC.ev.hold = p;
     if (p >= 1) { phase = 'done'; lit(vote); api.done(); }
   });
-  ready.addEventListener('click', () => { ready.disabled = true; startCount(); });
+  ready.addEventListener('click', () => { SFX.click(); ready.disabled = true; startCount(); });
   const oneBtn = h('button', { class: 'btn quiet', type: 'button', style: 'font-size:.8rem;padding:7px 10px', text: 'One finger only? Link both controls' });
-  oneBtn.addEventListener('click', () => { one = true; oneBtn.disabled = true; oneBtn.textContent = 'Controls linked: hold the launch key'; });
+  oneBtn.addEventListener('click', () => { SFX.click(); one = true; oneBtn.disabled = true; oneBtn.textContent = 'Controls linked: hold the launch key'; });
   el.append(h('div', { class: 'row' }, ready, h('div', { class: 'lamps' }, count)),
     h('div', { class: 'turn' }, pads.L, pads.R), barWrap,
     h('div', { class: 'lamps' }, dep, vote), oneBtn);
@@ -989,7 +1091,9 @@ function keyTurn(el, api) {
 function launchBoard(el, api) {
   const v1 = lamp('Vote 1 · this capsule', 'go', true), v2 = lamp('Vote 2 · second capsule', 'go'), lip = lamp('Launch in process');
   const silos = Array.from({ length: 10 }, (_, k) => lamp('Silo ' + pad2(k + 1), 'white'));
-  api.later(() => lit(v2), 1500); api.later(() => lit(lip), 2300); api.later(() => { SC.ev.launchAt = performance.now(); }, 2900);
+  api.later(() => { SFX.beep(740, 0.08); lit(v2); }, 1500);
+  api.later(() => { SFX.beep(880, 0.12); lit(lip); }, 2300);
+  api.later(() => { SFX.launch(); SC.ev.launchAt = performance.now(); }, 2900);
   silos.forEach((s, k) => api.later(() => { s.textContent = 'Away'; lit(s); }, 3100 + k * 240));
   api.later(api.done, 3100 + 10 * 240 + 300);
   el.append(h('div', { class: 'lamps' }, v1, v2, lip), h('div', { class: 'grid5' }, silos));
@@ -998,6 +1102,7 @@ function launchBoard(el, api) {
 function dialSafe(el, api) {
   const combo = G.eam.unl.slice(0, 3).split('').map(Number);
   let i = 0, a = 0, dir = 1, over = false;
+  const speed = REDUCED ? 75 : 150;
   const nums = Array.from({ length: 10 }, (_, n) => h('span', { class: 'dial-n', style: '--a:' + (n * 36) + 'deg', text: n }));
   const hand = h('div', { class: 'dial-hand' });
   const face = h('div', { class: 'dial', 'data-idx': '0' }, nums, hand);
@@ -1007,13 +1112,13 @@ function dialSafe(el, api) {
   const stop = () => {
     if (over) return;
     const idx = idxNow();
-    if (idx === combo[i]) { i++; SC.ev.locks = i; dir = -dir; paint(); if (i === 3) { over = true; api.frame(null); api.done(); } }
+    if (idx === combo[i]) { SFX.padlock(); i++; SC.ev.locks = i; dir = -dir; paint(); if (i === 3) { over = true; api.frame(null); api.done(); } }
     else api.error(4, 'The dial stopped on ' + idx + '. It needs ' + combo[i] + '.');
   };
   const btn = h('button', { class: 'btn', type: 'button', text: 'Stop the dial' });
   btn.addEventListener('click', stop);
   api.keys(e => { if (e.key === ' ' && e.target.tagName !== 'BUTTON' && !e.repeat) { e.preventDefault(); stop(); } });
-  api.frame(dt => { a += dir * 150 * dt; hand.style.transform = 'rotate(' + a + 'deg)'; face.dataset.idx = idxNow(); });
+  api.frame(dt => { a += dir * speed * dt; hand.style.transform = 'rotate(' + a + 'deg)'; face.dataset.idx = idxNow(); });
   paint();
   el.append(eamPaper('unl'), h('div', { class: 'row' }, h('span', { class: 'howto', style: 'margin:0', text: 'Combination:' }), h('div', { class: 'groups' }, cells)), face, btn);
 }
@@ -1028,6 +1133,9 @@ function hover(el, api) {
     const on = e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (_) {} ctl = dirn; };
     const off = () => { if (ctl === dirn) ctl = 0; };
     b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off);
+    b.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); ctl = dirn; } });
+    b.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') off(); });
+    b.addEventListener('blur', off);
     b.addEventListener('contextmenu', e => e.preventDefault());
     return b;
   };
@@ -1056,10 +1164,10 @@ function fire(el, api) {
   const slot = h('div', {});
   const turn = () => {
     if (key.classList.contains('down')) return;
-    key.classList.add('down'); lit(perm);
+    SFX.padlock(); key.classList.add('down'); lit(perm);
     slot.append(h('p', { class: 'voice' }, h('span', { class: 'who', text: 'You are now' }), 'the weapons officer, in missile control, holding the trigger.'),
       holdButton('Hold to squeeze the trigger', 1400, () => {
-        SC.ev.fireAt = performance.now();
+        SFX.launch(); SC.ev.fireAt = performance.now();
         tubes.forEach((tb, k) => api.later(() => { tb.textContent = 'Away'; lit(tb); }, 200 + k * 260));
         api.later(api.done, 200 + 8 * 260 + 300);
       }, 'red'));
@@ -1071,11 +1179,12 @@ function fire(el, api) {
 
 function engines(el, api) {
   let n = 0; SC.ev.eng = Array(8).fill(0);
+  SFX.klaxon();
   const eng = Array.from({ length: 8 }, (_, k) => {
     const b = h('button', { class: 'lamp go eng', type: 'button', text: 'Eng ' + (k + 1) });
     b.addEventListener('click', () => {
       if (b.classList.contains('spool') || b.classList.contains('on')) return;
-      b.classList.add('spool'); SC.ev.eng[k] = 1;
+      SFX.click(); b.classList.add('spool'); SC.ev.eng[k] = 1;
       api.later(() => { b.classList.remove('spool'); lit(b); SC.ev.eng[k] = 2; if (++n === 8) api.done(); }, 900);
     });
     return b;
@@ -1091,14 +1200,14 @@ function mito(el, api) {
   api.frame(dt => {
     if (phase > 2) return;
     p += dt / 2.6;
-    if (phase === 1 && p >= 1) { l[1].textContent = 'Number two: rolling'; lit(l[1]); phase = 2; p = 0; btn.disabled = false; SC.ev.twoAt = performance.now(); }
+    if (phase === 1 && p >= 1) { SFX.beep(720, 0.08); l[1].textContent = 'Number two: rolling'; lit(l[1]); phase = 2; p = 0; btn.disabled = false; SC.ev.twoAt = performance.now(); }
     else if (phase === 2 && p >= 1.35) { api.error(15, 'You held up the stream. The interval restarts.'); p = 0; }
     bar.style.width = Math.min(100, p * 100) + '%'; wrap.dataset.p = phase === 2 ? p.toFixed(2) : '0';
   });
   btn.addEventListener('click', () => {
     if (phase !== 2) return;
     if (p < 0.8) { api.error(15, 'Too close behind number two. The interval restarts.'); p = 0; return; }
-    phase = 3; btn.disabled = true; l[2].textContent = 'You: airborne'; lit(l[2]);
+    SFX.launch(); phase = 3; btn.disabled = true; l[2].textContent = 'You: airborne'; lit(l[2]);
     SC.ev.rollAt = performance.now(); G.marks.air = G.t; api.done();
   });
   el.append(h('div', { class: 'lamps' }, l), h('div', {}, h('p', { class: 'howto', style: 'margin:0 0 6px', text: 'Interval since the aircraft ahead:' }), wrap), btn);
@@ -1111,24 +1220,38 @@ function copyMsg(el, api) {
   let pos = -1, got = [], over = false;
   const word = h('div', { class: 'word', 'aria-live': 'assertive', text: ' ' });
   const cells = msg.map(() => h('span', { class: 'cell' }));
-  const paint = () => cells.forEach((c, k) => { c.textContent = got[k] || ''; c.classList.toggle('bad', false); });
-  const tap = ch => { if (over || pos < 0 || pos > 5 || got[pos]) return; got[pos] = ch; cells[pos].textContent = ch; };
+  const paint = () => cells.forEach((c, k) => {
+    c.textContent = got[k] || '';
+    c.classList.toggle('now', !over && k === pos);
+    c.classList.toggle('bad', false);
+  });
+  const tap = ch => {
+    if (over || pos < 0 || pos > 5) return;
+    SFX.wheel(); got[pos] = ch; cells[pos].textContent = ch;
+  };
   const next = () => {
     pos++;
     if (pos > 5) return finish();
+    paint(); SFX.radio();
     word.textContent = PH[msg[pos]]; word.dataset.ch = msg[pos];
     api.later(next, 1500);
   };
   const finish = () => {
     SC.ev.copying = false;
     word.textContent = ' '; delete word.dataset.ch;
+    cells.forEach(c => c.classList.remove('now'));
     if (msg.every((c, k) => got[k] === c)) { over = true; cells.forEach(c => c.classList.add('ok')); out.hidden = false; api.done(); }
     else { cells.forEach((c, k) => c.classList.toggle('bad', got[k] !== msg[k])); api.error(10, 'Your copy has gaps. The broadcast repeats.'); api.later(start, 1800); }
   };
   const start = () => { SC.ev.copying = true; pos = -1; got = []; paint(); api.later(next, 700); };
   const ready = h('button', { class: 'btn', type: 'button', text: 'Ready to copy' });
-  ready.addEventListener('click', () => { ready.disabled = true; start(); });
-  api.keys(e => { const k = (e.key || '').toUpperCase(); if (k.length === 1 && PH[k]) tap(k); });
+  ready.addEventListener('click', () => { SFX.click(); ready.disabled = true; start(); });
+  api.keys(e => {
+    if (over || pos < 0 || pos > 5) return;
+    if (e.key === 'Backspace') { e.preventDefault(); got[pos] = ''; cells[pos].textContent = ''; return; }
+    const k = (e.key || '').toUpperCase();
+    if (k.length === 1 && PH[k]) tap(k);
+  });
   const out = h('div', { class: 'groups', hidden: true },
     h('span', { class: 'grp ok' }, h('small', { text: "Radar navigator's copy" }), G.eam.auth),
     h('span', { class: 'grp ok' }, h('small', { text: 'Sealed authenticator' }), G.eam.auth));
@@ -1139,10 +1262,12 @@ function consent(el, api) {
   const l = [lamp('Pilot consent', 'go'), lamp('Second crew member', 'go'), lamp('Weapons unlocked', 'red')];
   const cover = h('button', { class: 'cover', type: 'button', text: 'Lift guard' });
   const sw = h('button', { class: 'btn red', type: 'button', text: 'Consent', disabled: true });
-  cover.addEventListener('click', () => { cover.classList.add('up'); cover.disabled = true; sw.disabled = false; sw.focus(); });
+  cover.addEventListener('click', () => { SFX.click(); cover.classList.add('up'); cover.disabled = true; sw.disabled = false; sw.focus(); });
   sw.addEventListener('click', () => {
-    sw.disabled = true; lit(l[0]);
-    api.later(() => lit(l[1]), 700); api.later(() => { lit(l[2]); SC.ev.consentAt = performance.now(); }, 1400); api.later(api.done, 1900);
+    SFX.padlock(); sw.disabled = true; lit(l[0]);
+    api.later(() => { SFX.beep(740, 0.08); lit(l[1]); }, 700);
+    api.later(() => { SFX.beep(940, 0.14); lit(l[2]); SC.ev.consentAt = performance.now(); }, 1400);
+    api.later(api.done, 1900);
   });
   el.append(h('div', { class: 'guard' }, cover, sw), h('div', { class: 'lamps' }, l));
 }
@@ -1195,7 +1320,7 @@ const STATIONS = [
     role: 'You are the commanding officer of an Ohio-class submarine.',
     brief: 'The boat has been silent for weeks. It carries up to 20 Trident II missiles and listens for exactly one kind of message. The clock has been wound back to the moment the Pentagon transmitted, and it runs six times faster here.',
     scale: 6, steps: [
-      { title: 'Unlock the firing keys', how: 'The first three digits of the unlock group are the combination. Stop the dial on each marked number in turn. It reverses after every hit.', say: [['Communications', 'Captain, emergency action message. Two officers have decoded it. It authenticates.'], ['Executive officer', 'I concur, Captain.']], mount: dialSafe, add: [180, 'crew to battle stations'],
+      { title: 'Unlock the firing keys', how: 'The first three digits of the unlock group are the combination. Stop the dial (click or press Space) on each marked number in turn. It reverses after every hit.', say: [['Communications', 'Captain, emergency action message. Two officers have decoded it. It authenticates.'], ['Executive officer', 'I concur, Captain.']], mount: dialSafe, add: [180, 'crew to battle stations'],
         note: 'Submarines receive orders on very-low-frequency radio, which penetrates seawater, and they do not reply. Two officers decode the message and match it against a sealed authenticator held under two-person control. Since 1997 the firing keys have stayed locked away until the message itself supplies the means to reach them.' },
       { title: 'Hover at launch depth', how: 'You take the diving station. Hold Rise or Sink (or the arrow keys) to keep the boat inside the green band in the picture until readiness is full.', say: [['You', 'Man battle stations missile. Set condition 1SQ.'], ['Diving officer', 'Coming shallow. The sea is pushing us around.']], mount: hover, add: [240, 'missiles spun up, tubes pressurized'],
         note: 'Condition 1SQ is the boat’s highest state of missile readiness. The submarine slows almost to a hover near the surface while the missiles are readied. The captain announces to the whole crew that release has been directed, which is itself a safeguard: a launch needs many hands in several compartments.' },
@@ -1221,6 +1346,17 @@ const STATIONS = [
 const cur = () => STATIONS[G.si].steps[G.st];
 
 /* ================= views ================= */
+const muteBtn = $('#muteBtn'), restartBtn = $('#restartBtn');
+let restartArmed = null;
+function disarmRestart() {
+  if (restartArmed) { clearTimeout(restartArmed); restartArmed = null; }
+  restartBtn.classList.remove('warn');
+  restartBtn.textContent = 'Restart';
+}
+function syncMute() {
+  muteBtn.setAttribute('aria-pressed', String(SFX.muted));
+  muteBtn.textContent = SFX.muted ? 'Muted' : 'Sound';
+}
 function updateMast() {
   const chain = $('#chain'); chain.replaceChildren();
   const active = G.phase === 'play' || G.phase === 'intro' || G.phase === 'noorder';
@@ -1230,6 +1366,8 @@ function updateMast() {
     chain.append(h('li', {}, h('span', { class: 'lamp' + (done ? ' on go' : now ? ' on' : ''), text: s.lamp, title: done ? 'Complete' : now ? 'Current station' : 'Not yet reached' })));
   });
   labelEl.textContent = G.mode === 'conf' ? 'Since the conference opened' : 'Since the order';
+  restartBtn.hidden = G.phase === 'title';
+  disarmRestart();
 }
 function go(phase) { clearStep(); G.phase = phase; save(); render(); }
 function render() {
@@ -1239,8 +1377,9 @@ function render() {
 }
 function checklist() {
   const s = STATIONS[G.si];
+  const stepMeta = G.phase === 'play' ? h('span', { class: 'mob-step', text: ' · Step ' + (G.st + 1) + ' of ' + s.steps.length }) : null;
   return h('aside', { class: 'paper clip' },
-    h('span', { class: 'plate', text: 'Station ' + (G.si + 1) + ' of ' + STATIONS.length }),
+    h('span', { class: 'plate' }, 'Station ' + (G.si + 1) + ' of ' + STATIONS.length, stepMeta),
     h('h2', { text: s.name }), h('p', { class: 'where', text: s.where }),
     h('ol', { class: 'steps' }, s.steps.map((st, k) => h('li', { class: G.phase === 'play' ? (k < G.st ? 'done' : k === G.st ? 'now' : '') : '', 'data-k': k }, h('span', { class: 'box' }), h('span', { text: st.title })))),
     h('p', { class: 'tally', id: 'tally', text: 'Procedure errors: ' + G.errors }));
@@ -1248,14 +1387,15 @@ function checklist() {
 
 function viewTitle(app) {
   app.append(h('section', { class: 'hero' },
-    h('div', {},
+    h('div', { class: 'hero-copy' },
       h('h1', {}, 'There is ', h('em', { text: 'no' }), ' button.'),
       h('p', { class: 'lede', text: 'A US nuclear launch is a spoken order, a short coded message, and pairs of people checking each other’s work. You will carry one order down the whole chain, through all three legs of the triad.' }),
-      h('p', { class: 'fine', text: 'The procedure follows public sources, listed at the end. Every code, message layout and crew call-out is invented; the real ones are classified. A run takes about eight minutes, and the clock stops whenever you are reading.' }),
-      h('button', { class: 'btn red', type: 'button', id: 'start', text: 'Open the conference', onclick: () => { G.si = 0; G.st = 0; go('intro'); } })),
+      h('p', { class: 'fine', text: 'The procedure follows public sources, listed at the end. Every code, message layout and crew call-out is invented; the real ones are classified. A run takes about eight minutes, and the clock stops whenever you are reading.' })),
     h('div', { class: 'hero-card' },
       biscuit('show'),
       h('p', {}, h('strong', { text: 'Your card, issued this morning. ' }), 'Twelve codes are printed on it and one is live. Remember where the marked code sits. When the Pentagon challenges you, the mark will be gone.')),
+    h('div', { class: 'hero-cta' },
+      h('button', { class: 'btn red', type: 'button', id: 'start', text: 'Open the conference', onclick: () => { SFX.click(); G.si = 0; G.st = 0; go('intro'); } })),
     h('div', { class: 'hero-scene' }, sceneEl('triad')),
     h('ol', { class: 'route' }, [
       ['President', 'Decide, authenticate, give the order.'],
@@ -1270,7 +1410,7 @@ function viewIntro(app) {
   if (G.si >= 2) G.t = G.marks.eam;
   if (G.si === 0) { G.t = 0; G.mode = 'conf'; }
   updateMast(); save();
-  const btn = h('button', { class: 'btn', type: 'button', id: 'begin', text: 'Begin: ' + s.steps[0].title.toLowerCase(), onclick: () => { G.st = 0; go('play'); } });
+  const btn = h('button', { class: 'btn', type: 'button', id: 'begin', text: 'Begin: ' + s.steps[0].title.toLowerCase(), onclick: () => { SFX.click(); G.st = 0; go('play'); } });
   app.append(h('div', { class: 'deck' }, checklist(),
     h('section', { class: 'panel' },
       sceneEl(KIND[G.si]),
@@ -1305,17 +1445,19 @@ function viewPlay(app) {
 async function stepDone() {
   if (RT.finished) return;
   RT.finished = true; RT.running = false; RT.frame = null; RT.kd = RT.ku = null;
+  RT.timers.forEach(clearTimeout); RT.timers = [];
+  SFX.ok();
   const s = STATIONS[G.si], step = cur();
   if (step.add) await addTime(step.add[0], step.add[1]);
   if (step.mark) step.mark();
   scaleEl.textContent = ''; updateMast();
   const li = $('.steps li[data-k="' + G.st + '"]'); if (li) li.className = 'done';
   const last = G.st === s.steps.length - 1, end = last && G.si === STATIONS.length - 1;
-  const advance = () => { if (!last) { G.st++; go('play'); } else if (end) go('debrief'); else { G.si++; G.st = 0; go('intro'); } };
+  const advance = () => { SFX.click(); if (!last) { G.st++; go('play'); } else if (end) go('debrief'); else { G.si++; G.st = 0; go('intro'); } };
   // a reload from here resumes at the next screen, so marks are never recorded twice
   const keep = JSON.parse(JSON.stringify(G));
   if (!last) keep.st++; else if (end) keep.phase = 'debrief'; else { keep.si++; keep.st = 0; keep.phase = 'intro'; }
-  RT.saved = keep;
+  save(keep);
   const btn = h('button', { class: 'btn', type: 'button', id: 'next', text: !last ? 'Next: ' + s.steps[G.st + 1].title.toLowerCase() : end ? 'See the debrief' : 'Go to ' + STATIONS[G.si + 1].go, onclick: advance });
   const after = $('#after');
   after.append(h('div', { class: 'paper record' }, h('span', { class: 'plate', text: 'On the public record' }), h('p', { text: step.note })), btn);
@@ -1329,7 +1471,7 @@ function viewNoOrder(app) {
       h('p', { class: 'voice', text: 'The conference ends. Nothing below you in the chain moves without an authenticated order: the missile crews, the submarine and the bombers have no authority to act on the warning by themselves.' }),
       h('p', { class: 'voice', text: 'This is the only branch in the simulation. Every later station carries the order out.' }),
       h('div', { class: 'after' }, h('div', { class: 'row' },
-        h('button', { class: 'btn', type: 'button', text: 'Return to the decision', onclick: () => go('play') }),
+        h('button', { class: 'btn', type: 'button', text: 'Return to the decision', onclick: () => { SFX.click(); go('play'); } }),
         h('button', { class: 'btn quiet', type: 'button', text: 'Start over', onclick: restart }))))));
 }
 function viewDebrief(app) {
@@ -1381,21 +1523,30 @@ function viewDebrief(app) {
         ['Naval Submarine League, on emergency action messages aboard submarines', 'https://archive.navalsubleague.org/?p=3384'],
         ['PBS NewsHour, This is the trigger that could launch a nuclear war', 'https://www.pbs.org/newshour/nation/trigger-launch-nuclear-war'],
         ['The War Zone, on emergency action messages to bombers', 'https://www.twz.com/21814/we-heard-what-it-sounds-like-just-before-a-b-52-begins-the-end-of-the-world-last-night']
-      ].map(s => h('li', {}, h('a', { href: s[1], text: s[0] }))))),
+      ].map(s => h('li', {}, h('a', { href: s[1], text: s[0], target: '_blank', rel: 'noopener noreferrer' }))))),
     h('div', {}, h('button', { class: 'btn', type: 'button', text: 'Run it again with new codes', onclick: restart }))));
   scrollTo(0, 0);
 }
-function restart() { clearStep(); newGame(); save(); render(); scrollTo(0, 0); }
+function restart() { SFX.click(); clearStep(); newGame(); save(); render(); scrollTo(0, 0); }
 
 /* ================= boot ================= */
-function boot(data) {
-  if (data && data.G && data.G.card && data.G.eam) { G = data.G; if (G.phase === 'noorder') G.phase = 'play'; }
+muteBtn.addEventListener('click', () => { SFX.toggle(); syncMute(); if (!SFX.muted) SFX.click(); });
+restartBtn.addEventListener('click', () => {
+  if (restartArmed) { disarmRestart(); restart(); return; }
+  SFX.click();
+  restartBtn.classList.add('warn');
+  restartBtn.textContent = 'Confirm?';
+  restartArmed = setTimeout(disarmRestart, 3000);
+});
+function boot() {
+  syncMute();
+  const saved = loadSaved();
+  if (saved) { G = saved; if (G.phase === 'noorder') G.phase = 'play'; }
   else newGame();
   save(); render();
   requestAnimationFrame(t => { lastT = t; loop(t); });
 }
-try { window.claude?.hot?.snapshot?.(() => ({ G: RT.saved })); } catch (_) {}
-if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data ?? {});
+boot();
 </script>
 </body>
 </html>
