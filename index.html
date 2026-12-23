@@ -229,6 +229,8 @@ button.code:hover{background:#fff;border-color:var(--ink)}
 .hero h1{font-size:clamp(3.2rem,9vw,5.6rem);line-height:.92;text-transform:uppercase;letter-spacing:-.005em;margin-bottom:18px}
 .hero h1 em{font-style:normal;color:var(--safe)}
 .lede{font-size:1.14rem;max-width:34em;margin-bottom:12px}
+.repo-link{color:inherit;font-weight:600;text-decoration:none;border-bottom:1px dashed currentColor}
+.repo-link:hover,.repo-link:focus-visible{border-bottom-style:solid}
 .fine{font-size:.92rem;color:var(--ink-soft);max-width:38em;margin-bottom:0}
 .hero-card p{font-size:.95rem;max-width:30em}
 .route{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;grid-column:1/-1}
@@ -1390,7 +1392,8 @@ function viewTitle(app) {
     h('div', { class: 'hero-copy' },
       h('h1', {}, 'There is ', h('em', { text: 'no' }), ' button.'),
       h('p', { class: 'lede', text: 'A US nuclear launch is a spoken order, a short coded message, and pairs of people checking each other’s work. You will carry one order down the whole chain, through all three legs of the triad.' }),
-      h('p', { class: 'fine', text: 'The procedure follows public sources, listed at the end. Every code, message layout and crew call-out is invented; the real ones are classified. A run takes about eight minutes, and the clock stops whenever you are reading.' })),
+      h('p', { class: 'fine', text: 'The procedure follows public sources, listed at the end. Every code, message layout and crew call-out is invented; the real ones are classified. A run takes about eight minutes, and the clock stops whenever you are reading.' }),
+      h('p', { class: 'fine', style: 'margin-top:.7em' }, h('a', { class: 'repo-link', href: 'https://github.com/dnc1994/positive-control', target: '_blank', rel: 'noopener', text: 'GitHub ↗' }))),
     h('div', { class: 'hero-card' },
       biscuit('show'),
       h('p', {}, h('strong', { text: 'Your card, issued this morning. ' }), 'Twelve codes are printed on it and one is live. Remember where the marked code sits. When the Pentagon challenges you, the mark will be gone.')),
